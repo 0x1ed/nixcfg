@@ -92,9 +92,9 @@
     "type": "git",
     "url": "https://codeberg.org/0x7E/karabiner-ts",
     "ref": "HEAD",
-    "rev": "5324c18639219a331409af5097ca630498278345",
-    "narHash": "sha256-wBlIuAUKFO1+C7ZCho0p2z1Dpc4szo9MSfbbAs6rCSQ=",
-    "lastModified": 1783358693
+    "rev": "1258142bc8d11e5841cb192a7b1f31996cbe4b67",
+    "narHash": "sha256-/L4KFXeDa+MYD1vlUjrk3KrudhVl9IACTfA/WjbMPtM=",
+    "lastModified": 1797114941
   },
   "luciole": {
     "type": "github",
