@@ -42,7 +42,7 @@
         df = "${getExe' pkgs.coreutils "df"} -h";
         du = "${getExe' pkgs.coreutils "du"} -h";
 
-        ffmpeg = "${getExe' pkgs.ffmpeg-full "ffmpeg"} -hide_banner";
+        ffmpeg = "${getExe' pkgs.ffmpeg "ffmpeg"} -hide_banner";
 
         qalc = "${getExe pkgs.libqalculate} -s autocalc";
 

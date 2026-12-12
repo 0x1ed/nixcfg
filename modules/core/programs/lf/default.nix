@@ -527,4 +527,14 @@
         "application/x-directory"
       ] "lf";
     };
+
+  flake.modules.darwin.core = {
+    nixpkgs.overlays = [
+      (final: prev: {
+        archivemount = prev.archivemount.overrideAttrs (old: {
+          NIX_CFLAGS_COMPILE = (old.NIX_CFLAGS_COMPILE or "") + " -DFUSE_DARWIN_ENABLE_EXTENSIONS=0";
+        });
+      })
+    ];
+  };
 }

@@ -46,9 +46,6 @@
           [[ ! -e $flag_file ]] && sudo -u ${config.me.user} open ${./modules/profile.mobileconfig} && touch $flag_file
         '';
 
-      # "known to corrupt the Nix Store"
-      nix.settings.auto-optimise-store = lib.mkForce false;
-
       nix-homebrew = {
         enable = true;
         enableRosetta = true;
@@ -84,9 +81,13 @@
         tuist
       ];
 
-      hj.xdg.config.files."karabiner/karabiner.json".source = "${
-        inputs.karabiner-ts.packages.${pkgs.stdenv.hostPlatform.system}.default
-      }/karabiner.json";
+      hj.xdg.config.files."karabiner/karabiner.json" = {
+        source = "${
+          inputs.karabiner-ts.packages.${pkgs.stdenv.hostPlatform.system}.default
+        }/karabiner.json";
+        permissions = "600";
+        type = "copy";
+      };
 
       security.pam.services.sudo_local.touchIdAuth = true;
 

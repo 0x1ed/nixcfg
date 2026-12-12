@@ -74,20 +74,20 @@
     };
 
   flake.modules.darwin.desktop =
-    {
-      pkgs,
-      ...
-    }:
+    { pkgs, ... }:
     let
-      kdeconnect-nightly = pkgs.stdenv.mkDerivation rec {
-        pname = "kdeconnect-nightly";
-        version = "6325";
+      kdeconnect = pkgs.stdenv.mkDerivation rec {
+        pname = "kdeconnect";
+        version = "26.08.2";
+
         src = pkgs.fetchurl {
-          url = "https://origin.cdn.kde.org/ci-builds/network/kdeconnect-kde/master/macos-arm64/kdeconnect-kde-master-${version}-macos-clang-arm64.dmg";
-          hash = "sha256-f5CLB/pP8AXSdrL9rn8kt8O3odJtqm8bXhpVudauKeE=";
+          url = "https://download.kde.org/stable/release-service/${version}/macos/kdeconnect-kde-macos-clang-arm64.dmg";
+          hash = "sha256-HGMo/KNjryKbSLI4cXqxdnR7BrV3FOK7looEHDjO0VM=";
         };
+
         nativeBuildInputs = [ pkgs.undmg ];
         sourceRoot = ".";
+
         installPhase = ''
           mkdir -p $out/Applications
           cp -r *.app $out/Applications
@@ -95,6 +95,6 @@
       };
     in
     {
-      packages = [ kdeconnect-nightly ];
+      packages = [ kdeconnect ];
     };
 }

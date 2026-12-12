@@ -17,7 +17,7 @@
       packages = with pkgs; [
         imagemagick
         # kdePackages.kdenlive
-        ffmpeg-full
+        ffmpeg
 
         sly
         gimp

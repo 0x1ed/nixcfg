@@ -83,6 +83,7 @@
           inherit nixPath;
           package = pkgs.lix;
           channel.enable = false;
+          optimise.automatic = true;
           settings = {
             flake-registry = "";
             experimental-features = [ "nix-command flakes" ];
@@ -116,6 +117,16 @@
             };
           };
         };
+
+      programs.nh = {
+        enable = true;
+        package = mv.latest.nh;
+        flake = config.me.flakeDir;
+        clean = {
+          enable = true;
+          extraArgs = "--keep 5 --no-gcroots";
+        };
+      };
     };
 
   flake.modules.nixos.core =
@@ -142,10 +153,8 @@
         })
       ];
 
-      nix.optimise = {
-        automatic = true;
-        dates = [ "weekly" ];
-      };
+      nix.optimise.dates = [ "weekly" ];
+      programs.nh.clean.dates = "weekly";
 
       persistUser.directories = [
         ".config/nixcfg"
@@ -154,17 +163,6 @@
         ".local/state/nd"
         ".local/state/nix"
       ];
-
-      programs.nh = {
-        enable = true;
-        package = mv.latest.nh;
-        flake = config.me.flakeDir;
-        clean = {
-          enable = true;
-          dates = "weekly";
-          extraArgs = "--keep 5 --no-gcroots";
-        };
-      };
     };
 
   flake.modules.generic.secrets =
