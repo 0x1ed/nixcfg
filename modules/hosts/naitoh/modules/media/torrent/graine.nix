@@ -8,6 +8,8 @@
         sso = true;
       };
 
+      me.hostSecrets."autobrr/api_key" = { };
+
       virtualisation.oci-containers.containers.graine =
         let
           name = "ghcr.io/0x7375/graine";
@@ -18,8 +20,8 @@
 
           imageFile = pkgs.dockerTools.pullImage {
             imageName = name;
-            imageDigest = "sha256:3c3e2eee1ceed9d05dcbb8f560d012eb47febe4a2a2dc6667a58b7aed1e683ef";
-            sha256 = "sha256-70AB9g3K10Lv60lHgjG81Fqe3fe5nXVlKUNxGJGIYaU=";
+            imageDigest = "sha256:bcb940a1e4cf6fb64bbaecef01ffea99ba00a03fedfcf50100a035dbe2026d76";
+            sha256 = "sha256-4kFfJ0kYTRhC2NBga1zw1YEBzAvk6RDEVm5y3s4SjDw=";
 
             finalImageTag = version;
           };
@@ -29,16 +31,32 @@
           volumes =
             let
               graineConfig = (pkgs.formats.toml { }).generate "graine.toml" {
-                qbittorrent_address = "http://127.0.0.1:${toString config.nixflix.torrentClients.qbittorrent.webuiPort}";
-                password_file = "/run/secrets/qbittorrent-pw";
+                qbittorrent = {
+                  username = "admin";
+                  password_file = "/run/secrets/qbittorrent-pw";
+                  address = "http://127.0.0.1:${toString config.nixflix.torrentClients.qbittorrent.webuiPort}";
+                };
+
+                autobrr = {
+                  address = "http://127.0.0.1:${toString config.services.autobrr.settings.port}";
+                  api_key_file = "/run/secrets/autobrr-api-key";
+                };
+                sonarr = {
+                  address = "http://127.0.0.1:${toString config.nixflix.sonarr.config.hostConfig.port}";
+                  api_key_file = "/run/secrets/sonarr-api-key";
+                };
+                radarr = {
+                  address = "http://127.0.0.1:${toString config.nixflix.radarr.config.hostConfig.port}";
+                  api_key_file = "/run/secrets/radarr-api-key";
+                };
+
+                hide_public_trackers = true;
 
                 disk_path = "/data/shared";
                 high_watermark = 0.85;
                 low_watermark = 0.82;
-                grace_days = 7;
 
                 listen = "127.0.0.1:3000";
-                interval_seconds = 3600;
                 web_dir = "/opt/graine/web";
 
                 managed_categories = [
@@ -91,6 +109,9 @@
             [
               "${graineConfig}:/etc/graine/config.toml:ro"
               "${config.sops.secrets."qbittorrent/pw".path}:/run/secrets/qbittorrent-pw:ro"
+              "${config.sops.secrets."sonarr/api_key".path}:/run/secrets/sonarr-api-key:ro"
+              "${config.sops.secrets."radarr/api_key".path}:/run/secrets/radarr-api-key:ro"
+              "${config.sops.secrets."autobrr/api_key".path}:/run/secrets/autobrr-api-key:ro"
               "/var/lib/graine:/var/lib/graine"
               "/data/shared:/data/shared:ro"
             ];
