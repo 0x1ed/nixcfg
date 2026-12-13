@@ -7,17 +7,17 @@
 
 let
   pname = "meiro";
-  version = "0.6.1";
+  version = "0.9.3";
 
   platforms = {
     "x86_64-linux" = {
       arch = "amd64";
-      hash = "sha256-2R1WZAWwe0vTiI1GgqGRNHioVHHhNKaPjsYLA00c8BU=";
+      hash = "sha256-Rg+uFEzsE98SrZvYFG71rbVbuLuI5Hw/FhyfPqsScfM=";
     };
 
     "aarch64-linux" = {
       arch = "arm64";
-      hash = "sha256-2FiPVO8GC8njO1oMlN6AEm0kLp+eCfoy/ybYYBjR5oU=";
+      hash = "sha256-2jrAZbMbrMxhP6aXYwx9fHntvo2xtiv6ueHRx13IhVc=";
     };
   };
 
@@ -40,6 +40,7 @@ appimageTools.wrapType2 {
 
   extraPkgs =
     pkgs: with pkgs; [
+      gtk4
       webkitgtk_4_1
       libayatana-appindicator
     ];
@@ -51,24 +52,18 @@ appimageTools.wrapType2 {
   extraInstallCommands =
     # bash
     ''
-          # Reuse the upstream desktop entry when available.
-          install -d "$out/share/applications"
+      desktopFile="$(find ${appimageContents} -type f -iname '*meiro*.desktop' -print -quit)"
 
-          desktopFile="$(
-            find ${appimageContents} -type f \
-              -iname '*meiro*.desktop' -print -quit
-          )"
+      if [ -n "$desktopFile" ]; then
+        install -Dm644 "$desktopFile" "$out/share/applications/${pname}.desktop"
 
-          if [ -n "$desktopFile" ]; then
-            install -Dm644 "$desktopFile" \
-              "$out/share/applications/${pname}.desktop"
-
-            sed -i \
-              -e 's|^Exec=.*|Exec=meiro|' \
-              -e 's|^TryExec=.*|TryExec=meiro|' \
-              "$out/share/applications/${pname}.desktop"
-          else
-            cat > "$out/share/applications/${pname}.desktop" <<'EOF'
+        sed -i \
+          -e 's|^Exec=.*|Exec=meiro|' \
+          -e 's|^TryExec=.*|TryExec=meiro|' \
+          "$out/share/applications/${pname}.desktop"
+      else
+        install -d "$out/share/applications"
+        cat > "$out/share/applications/${pname}.desktop" <<'EOF'
       [Desktop Entry]
       Name=Meiro
       Comment=YouTube Music desktop client
@@ -78,22 +73,19 @@ appimageTools.wrapType2 {
       Type=Application
       Categories=AudioVideo;Audio;Player;
       EOF
-          fi
+      fi
 
-          if [ -d "${appimageContents}/usr/share/icons" ]; then
-            install -d "$out/share/icons"
-            cp -a "${appimageContents}/usr/share/icons/." "$out/share/icons/"
-          fi
+      for directory in icons pixmaps; do
+        if [ -d "${appimageContents}/usr/share/$directory" ]; then
+          mkdir -p "$out/share/$directory"
+          cp -a "${appimageContents}/usr/share/$directory/." "$out/share/$directory/"
+        fi
+      done
 
-          if [ -d "${appimageContents}/usr/share/pixmaps" ]; then
-            install -d "$out/share/pixmaps"
-            cp -a "${appimageContents}/usr/share/pixmaps/." "$out/share/pixmaps/"
-          fi
-
-          if [ -f "${appimageContents}/.DirIcon" ]; then
-            install -Dm644 "${appimageContents}/.DirIcon" \
-              "$out/share/pixmaps/meiro.png"
-          fi
+      if [ -f "${appimageContents}/.DirIcon" ]; then
+        install -Dm644 "${appimageContents}/.DirIcon" \
+          "$out/share/pixmaps/meiro.png"
+      fi
     '';
 
   meta = {
