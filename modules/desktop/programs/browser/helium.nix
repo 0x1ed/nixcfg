@@ -1,7 +1,6 @@
 let
   extensions = {
     ublock = "cjpalhdlnbpafiamejdnhcphjbkeiagm";
-    kagiTranslate = "alblebhaoakdgapamjdifdfnaicpnklm";
     stylus = "clngdbkpkpeebahjckkjfobafhncgmne";
     vimium = "dbepggeogbaibhgnhhndojpepiihcmeb";
     bitwarden = "nngceckbapebfimnlniiiahkandclblb";
