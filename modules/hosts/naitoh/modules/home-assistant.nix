@@ -3,7 +3,6 @@
     {
       pkgs,
       config,
-      lib,
       ...
     }:
     let
@@ -77,7 +76,7 @@
           imageFile = pkgs.dockerTools.pullImage {
             imageName = name;
             imageDigest = "sha256:03c0f60f78b6957be16883a996aca11ba3b8bb9cdde4110e6f926a85cdcb2c6d";
-            sha256 = "sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=";
+            sha256 = "sha256-ufZwaf4yNDqn/POKP/zTvIadj8MDlN7af6HSagsjUww=";
 
             finalImageTag = version;
           };

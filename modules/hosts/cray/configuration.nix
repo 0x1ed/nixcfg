@@ -49,7 +49,7 @@
 
       serviceConfig = {
         Type = "oneshot";
-        ExecStart = "${lib.getExe config.services.tailscale.package} switch home";
+        ExecStart = "${lib.getExe config.services.tailscale.package} switch ayko";
       };
     };
 
