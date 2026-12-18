@@ -3,6 +3,7 @@
     {
       config,
       lib,
+      pkgs,
       modulesPath,
       ...
     }:
@@ -25,6 +26,13 @@
       boot.loader.limine.extraConfig = ''
         remember_last_entry: yes
       '';
+
+      boot.loader.limine.additionalFiles = {
+        "loader/entries/Windows.conf" = pkgs.writeText "windows.conf" ''
+          title Windows
+          efi /EFI/Microsoft/Boot/bootmgfw.efi
+        '';
+      };
 
       boot.loader.limine.extraEntries = ''
         /Windows

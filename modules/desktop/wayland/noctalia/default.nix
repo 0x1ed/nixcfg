@@ -483,10 +483,9 @@
                       switch-to-windows = pkgs.writeShellApplication {
                         name = "switch-to-windows";
                         text = ''
-                          ENTRY=$(${lib.getExe pkgs.efibootmgr} | grep -i windows | grep -oP 'Boot\K[0-9A-F]+' | head -1)
-                          if [ -n "$ENTRY" ]; then
-                            sudo efibootmgr --bootnext "$ENTRY" && systemctl --no-wall reboot
-                          fi
+                          systemctl --no-wall reboot \
+                            --boot-loader-entry=Windows \
+                            --boot-loader-menu=0
                         '';
                       };
                     in
