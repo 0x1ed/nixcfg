@@ -9,10 +9,7 @@
       desktop.refreshRate = 240;
     };
 
-    systemd.coredump.enable = lib.mkForce true;
     boot.supportedFilesystems = [ "ntfs" ];
-
-    # boot.binfmt.emulatedSystems = [ "aarch64-linux" ];
 
     vars = {
       LIBVA_DRIVER_NAME = "nvidia";
@@ -43,6 +40,18 @@
     tinted.files.".config/mango/config.conf".static.exec_once = [
       "mmsg dispatch viewcrossmon,5,HDMI-A-1 && mmsg dispatch viewcrossmon,1,HDMI-A-2"
     ];
+
+    systemd.services.tailscale-default-profile = {
+      description = "Select the default Tailscale profile";
+      wantedBy = [ "multi-user.target" ];
+      after = [ "tailscaled.service" ];
+      requires = [ "tailscaled.service" ];
+
+      serviceConfig = {
+        Type = "oneshot";
+        ExecStart = "${lib.getExe config.services.tailscale.package} switch home";
+      };
+    };
 
     # do not change
     # For more information, see `man configuration.nix` or https://nixos.org/manual/nixos/stable/options#opt-system.stateVersion .

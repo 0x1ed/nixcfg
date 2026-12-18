@@ -26,6 +26,15 @@
             script: !include scripts.yaml
             scene: !include scenes.yaml
 
+            shell_command:
+              wake_cutler: >-
+                ssh -i /config/.ssh/wake_cutler
+                -o BatchMode=yes
+                -o StrictHostKeyChecking=yes
+                -o UserKnownHostsFile=/config/.ssh/known_hosts
+                ayko@192.168.1.157
+                'sudo -n etherwake -i eth0 10:ff:e0:e4:d6:82'
+
             recorder:
               purge_keep_days: 7
 
@@ -67,8 +76,8 @@
 
           imageFile = pkgs.dockerTools.pullImage {
             imageName = name;
-            imageDigest = "sha256:c9919da0a62f34530d1c640e15c4ec145e86360e22c30d6c55fb59304824f6b6";
-            sha256 = "sha256-izsSdebmRlM11+MJ8TYnoD1P56yaZl6h/Su+oDvUSn0=";
+            imageDigest = "sha256:03c0f60f78b6957be16883a996aca11ba3b8bb9cdde4110e6f926a85cdcb2c6d";
+            sha256 = "sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=";
 
             finalImageTag = version;
           };
