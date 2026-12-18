@@ -84,15 +84,15 @@
         ];
         files = [
           {
+            file = "/etc/ssh/ssh_host_mldsa44_ed25519_key";
+            how = "symlink";
+          }
+          {
             file = "/etc/ssh/ssh_host_ed25519_key";
             how = "symlink";
           }
           {
             file = "/etc/ssh/ssh_host_rsa_key";
-            how = "symlink";
-          }
-          {
-            file = "/etc/ssh/ssh_host_rsa_key.pub";
             how = "symlink";
           }
         ];
