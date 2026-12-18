@@ -482,11 +482,7 @@
                     let
                       switch-to-windows = pkgs.writeShellApplication {
                         name = "switch-to-windows";
-                        text = ''
-                          systemctl --no-wall reboot \
-                            --boot-loader-entry=Windows \
-                            --boot-loader-menu=0
-                        '';
+                        text = "systemctl --no-wall reboot --boot-loader-entry=Windows";
                       };
                     in
                     {
