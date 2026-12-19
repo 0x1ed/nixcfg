@@ -78,6 +78,14 @@
           OnFailure=service-failure-notify@%N.service
         '';
 
+        systemd.units."data-shared.mount" = {
+          overrideStrategy = "asDropin";
+          text = ''
+            [Unit]
+            OnFailure=service-failure-notify@%N.service
+          '';
+        };
+
         # notify on any service failure
         systemd.units."service-failure-notify@.service.d/10-notify-on-failure.conf".enable = false;
         # blacklist a noisy service with
