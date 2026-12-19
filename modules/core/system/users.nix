@@ -65,10 +65,7 @@
         initialPassword = "pw123";
         initialHashedPassword = lib.mkForce null;
         shell = pkgs.zsh;
-        extraGroups = [
-          "wheel"
-          "input"
-        ];
+        extraGroups = [ "wheel" ];
       };
 
       users.users.root = {
