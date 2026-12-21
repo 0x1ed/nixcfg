@@ -19,6 +19,11 @@
     {
       me.hostSecrets."codeberg_id".owner = config.me.user;
 
+      virtualisation.podman.autoPrune = {
+        enable = true;
+        dates = "daily";
+      };
+
       systemd.services.flake-update = {
         description = "Update flake inputs and commit if system changes and eval succeeds";
         path = with pkgs; [
@@ -158,6 +163,12 @@
           git reset --hard origin/main
 
           nd switch --yes --interactive=false
+
+          ${lib.getExe' pkgs.systemd "systemctl"} try-restart \
+            podman-cleanuparr.service \
+            podman-home-assistant.service \
+            podman-microbin.service \
+            podman-graine.service
         '';
 
         serviceConfig = {

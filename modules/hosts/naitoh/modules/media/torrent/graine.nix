@@ -17,14 +17,7 @@
         in
         {
           image = name + ":" + version;
-
-          imageFile = pkgs.dockerTools.pullImage {
-            imageName = name;
-            imageDigest = "sha256:bcb940a1e4cf6fb64bbaecef01ffea99ba00a03fedfcf50100a035dbe2026d76";
-            sha256 = "sha256-4kFfJ0kYTRhC2NBga1zw1YEBzAvk6RDEVm5y3s4SjDw=";
-
-            finalImageTag = version;
-          };
+          pull = "always";
 
           extraOptions = [ "--network=host" ];
 

@@ -68,18 +68,11 @@
       virtualisation.oci-containers.containers.home-assistant =
         let
           name = "ghcr.io/home-assistant/home-assistant";
-          version = "2026.12.0";
+          version = "stable";
         in
         {
           image = name + ":" + version;
-
-          imageFile = pkgs.dockerTools.pullImage {
-            imageName = name;
-            imageDigest = "sha256:03c0f60f78b6957be16883a996aca11ba3b8bb9cdde4110e6f926a85cdcb2c6d";
-            sha256 = "sha256-ufZwaf4yNDqn/POKP/zTvIadj8MDlN7af6HSagsjUww=";
-
-            finalImageTag = version;
-          };
+          pull = "always";
 
           extraOptions = [
             "--network=host"

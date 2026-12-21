@@ -53,18 +53,11 @@
       virtualisation.oci-containers.containers.microbin =
         let
           name = "docker.io/danielszabo99/microbin";
-          version = "2.1.4";
+          version = "latest";
         in
         {
           image = name + ":" + version;
-
-          imageFile = pkgs.dockerTools.pullImage {
-            imageName = name;
-            imageDigest = "sha256:6660e5ccad0d764fa3c0032464ffb8f4b4f28c92a2eb9e39202b94cdc5b68909";
-            sha256 = "sha256-osXe26F3zmC2j1AiGjYsyJEbI4VY50H6AXmLQKaeXIo=";
-
-            finalImageTag = version;
-          };
+          pull = "always";
 
           podman.user = "microbin";
 
@@ -143,6 +136,8 @@
       systemd.services.podman-microbin = {
         requires = [ "microbin-quota.service" ];
         after = [ "microbin-quota.service" ];
+
+        serviceConfig.ExecStartPost = "${config.virtualisation.podman.package}/bin/podman image prune --all --force";
 
         preStart = ''
           ${pkgs.podman}/bin/podman network exists microbin-internal ||
