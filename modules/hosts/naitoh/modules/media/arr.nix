@@ -40,6 +40,8 @@
             (mkFormat config.me.blocklistId (-10000))
             # Block Dolby Vision Profile 5
             (mkFormat "9b27ab6498ec0f31a3353992e19434ca" (-10000))
+            # Prefer releases without audio description
+            (mkFormat "44ccbcbc74506f208973e1463b11705f" (-10))
           ];
         };
 
@@ -61,6 +63,8 @@
             (mkFormat config.me.blocklistId (-10000))
             # Block Dolby Vision Profile 5
             (mkFormat "923b6abef9b17f937fab56cfcf89e1f1" (-10000))
+            # Prefer releases without audio description
+            (mkFormat "127bdbadcf3e4463a8c707759fbaad75" (-10))
           ];
         };
       };
@@ -111,7 +115,7 @@
               quality_profiles = lib.mkForce [
                 {
                   name = profile;
-                  min_format_score = 0;
+                  min_format_score = -10;
                   reset_unmatched_scores.enabled = true;
 
                   upgrade = {
