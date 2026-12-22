@@ -87,7 +87,8 @@
 
           open = mkOption {
             type = lib.types.str;
-            default = if pkgs.stdenv.hostPlatform.isDarwin then "open" else lib.getExe' pkgs.xdg-utils "xdg-open";
+            default =
+              if pkgs.stdenv.hostPlatform.isDarwin then "open" else lib.getExe' pkgs.xdg-utils "xdg-open";
           };
 
           copy =
@@ -96,7 +97,8 @@
             in
             mkOption {
               type = lib.types.str;
-              default = if pkgs.stdenv.hostPlatform.isDarwin then "pbcopy" else getExe' pkgs.wl-clipboard "wl-copy";
+              default =
+                if pkgs.stdenv.hostPlatform.isDarwin then "pbcopy" else getExe' pkgs.wl-clipboard "wl-copy";
             };
 
           terminal = {
@@ -176,28 +178,6 @@
                 fi
               '';
 
-          wizToggle =
-            pkgs.writers.writePython3Bin "wiz-toggle" { libraries = [ pkgs.python3Packages.pywizlight ]; }
-              # python
-              ''
-                import asyncio
-                from pywizlight import wizlight, PilotBuilder
-
-
-                async def main():
-                    bulb = wizlight("192.168.1.110")
-                    try:
-                        state = await bulb.updateState()
-                        if state.get_scene_id() == 14:
-                            await bulb.turn_on(PilotBuilder(colortemp=3000, brightness=255))
-                        else:
-                            await bulb.turn_on(PilotBuilder(scene=14))
-                    finally:
-                        await bulb.async_close()
-
-                asyncio.run(main())
-              '';
-
           screenshot = import ./_screenshot.nix { inherit pkgs config; };
           screenrecord = import ./_screenrecord.nix { inherit pkgs config; };
         in
@@ -217,7 +197,6 @@
           "Mod+y" = "noctalia msg panel-toggle control-center system";
           "Mod+Shift+y" = "noctalia msg panel-toggle omerfuyar/process-manager:panel";
           "Mod+Alt+b" = btToggle;
-          "Mod+Shift+i" = getExe wizToggle;
 
           "Mod+Shift+e" = getExe (
             pkgs.writeShellApplication {
