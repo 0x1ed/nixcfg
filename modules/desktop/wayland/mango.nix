@@ -270,6 +270,7 @@
                 "SUPER,q,killclient"
                 "SUPER,f,togglefullscreen"
                 "SUPER,Return,togglefloating"
+                "SUPER+SHIFT,g,toggleglobal"
                 "SUPER,g,toggleoverview"
                 "SUPER+SHIFT,c,centerwin"
 
