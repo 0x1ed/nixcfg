@@ -131,6 +131,7 @@
                   return 0
                 }
 
+                wait_and_check 30 || exit 0
                 notify
 
                 for delay in 320 600 2700; do

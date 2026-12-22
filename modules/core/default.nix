@@ -74,6 +74,8 @@
         dockerCompat = true;
       };
 
+      virtualisation.containers.containersConf.settings.engine.stop_timeout = 30;
+
       packages = [ pkgs.docker-compose ];
     };
 
