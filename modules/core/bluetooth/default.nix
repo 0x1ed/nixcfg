@@ -2,10 +2,23 @@
   flake.modules.nixos.desktop =
     {
       pkgs,
+      lib,
       config,
       ...
     }:
     {
+      nixpkgs.overlays = [
+        (final: prev: {
+          librepods = prev.librepods.overrideAttrs (old: {
+            patches = (old.patches or [ ]) ++ [
+              ./librepods-noise-toggle.patch
+            ];
+          });
+        })
+      ];
+
+      me.desktop.bindings."Mod+Shift+N" = "${lib.getExe' pkgs.librepods "librepods-ctl"} noise:toggle";
+
       persist.directories = [ "/var/lib/bluetooth" ];
 
       packages = [ pkgs.adw-bluetooth ];

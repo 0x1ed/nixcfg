@@ -1,0 +1,28 @@
+diff --git a/main.cpp b/main.cpp
+--- a/main.cpp
++++ b/main.cpp
+@@ -207,6 +207,14 @@ public slots:
+         setNoiseControlMode(static_cast<NoiseControlMode>(mode));
+     }
+
++    void toggleNoiseControlMode()
++    {
++        const auto mode = m_deviceInfo->noiseControlMode();
++        setNoiseControlMode(mode == NoiseControlMode::NoiseCancellation
++            ? NoiseControlMode::Adaptive
++            : NoiseControlMode::NoiseCancellation);
++    }
++
+     void setConversationalAwareness(bool enabled)
+     {
+         LOG_INFO("Setting conversational awareness to: " << (enabled ? "enabled" : "disabled"));
+@@ -1100,6 +1108,9 @@
+             else if (msg == "noise:adaptive") {
+                 trayApp->setNoiseControlModeInt(3);
+             }
++            else if (msg == "noise:toggle") {
++                trayApp->toggleNoiseControlMode();
++            }
+             else
+             {
+                 LOG_ERROR("Unknown message received: " << msg);
