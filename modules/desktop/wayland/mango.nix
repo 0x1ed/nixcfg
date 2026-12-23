@@ -249,6 +249,7 @@
                   env = builtins.concatStringsSep " " [
                     "PATH"
                     "XDG_DATA_DIRS"
+                    "GDK_SCALE"
                     "WAYLAND_DISPLAY"
                     "XDG_CURRENT_DESKTOP"
                     "XDG_SESSION_DESKTOP"

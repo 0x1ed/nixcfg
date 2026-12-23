@@ -14,6 +14,18 @@
         "mdk-sdk"
       ];
 
+      xdg.desktopEntries.fladder = {
+        exec = "env GDK_BACKEND=x11 fladder";
+        name = "Fladder";
+        icon = "fladder";
+        type = "Application";
+        categories = [
+          "AudioVideo"
+          "Video"
+          "Player"
+        ];
+      };
+
       packages = with pkgs; [
         imagemagick
         # kdePackages.kdenlive
