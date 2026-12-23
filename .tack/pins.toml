@@ -52,7 +52,7 @@ url = "codeberg:0x7E/asahi-firmware"
 type = "fetch"
 
 [inputs.titdb]
-url = "gh:0x7375/titdb-nix"
+url = "gh:0x1ed/titdb-nix"
 
 
 [inputs.hjem]

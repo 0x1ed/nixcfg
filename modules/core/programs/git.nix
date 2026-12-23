@@ -15,7 +15,7 @@
       github = pkgs.writeText "github" ''
         [user]
           email = "github.little@0xaa.me"
-          name = "0x7375"
+          name = "0x1ed"
       '';
       sourcehut = pkgs.writeText "sourcehut" ''
         [user]

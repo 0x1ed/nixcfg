@@ -101,7 +101,7 @@
             # fork with stable package version in preview aswell
             nix-search-tv = prev.nix-search-tv.overrideAttrs {
               src = final.fetchFromGitHub {
-                owner = "0x7375";
+                owner = "0x1ed";
                 repo = "nix-search-tv";
                 rev = "439e6c1a2bf598d892ab1364e96a462d8ed4b554";
                 hash = "sha256-1HFhLBX5SMi4HcRLK/zXocZ+lcCpHWEeeczQ8fUYGgA=";

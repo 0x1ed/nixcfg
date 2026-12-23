@@ -12,7 +12,7 @@
 
       virtualisation.oci-containers.containers.graine =
         let
-          name = "ghcr.io/0x7375/graine";
+          name = "ghcr.io/0x1ed/graine";
           version = "latest";
         in
         {

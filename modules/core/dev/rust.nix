@@ -16,7 +16,7 @@
         (pkgs.rustPlatform.buildRustPackage (
           let
             src = pkgs.fetchFromGitHub {
-              owner = "0x7375";
+              owner = "0x1ed";
               repo = "maudfmt";
               rev = "c9fb0cf82c57686e62bf627d8dbaabd7c8fd70e1";
               hash = "sha256-67PiX92voaew8/JlzxfyiBRaO7982A263gG7B2ywnl8=";
