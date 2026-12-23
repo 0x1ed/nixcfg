@@ -4,6 +4,7 @@
   flake.modules.nixos.woz =
     {
       mv,
+      pkgs,
       lib,
       ...
     }:
@@ -17,6 +18,8 @@
         boot.encryption.enable = true;
         desktop.barFontSize = 11;
       };
+
+      vars.GDK_SCALE = "2";
 
       services.titdb = {
         enable = true;

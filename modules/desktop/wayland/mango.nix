@@ -195,6 +195,8 @@
               drag_tile_to_tile = 1;
               cursor_size = 24;
 
+              xwayland_ignore_scale = 1;
+
               circle_layout = "tile,monocle";
 
               monocle_tab_mode = 0;
