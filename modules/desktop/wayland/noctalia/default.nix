@@ -245,6 +245,9 @@
               ];
             });
 
+            # pinned until latest is 0.4.0+
+            age-plugin-fido2prf = mv.versions.age-plugin-fido2prf."0.3.0";
+
             my = (prev.my or { }) // {
               lock = import ./_scripts/lock.nix final;
             };
