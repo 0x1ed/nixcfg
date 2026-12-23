@@ -63,7 +63,7 @@ url = "gh:feel-co/hjem"
 url = "gh:Mic92/sops-nix"
 
 [inputs.token2]
-url = "codeberg:0x7E/token2-totp-cli"
+url = "gh:token2/token2-otp-cli"
 type = "fetch"
 
 

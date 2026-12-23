@@ -25,7 +25,7 @@
     "scenefx": "github:wlrfx/scenefx/37ccd723bef49e6891156ffafce8f549f01446cc",
     "sops-nix": "github:Mic92/sops-nix",
     "titdb": "github:0x1ed/titdb-nix",
-    "token2": "git+ssh://git@codeberg.org/0x7E/token2-totp-cli",
+    "token2": "github:token2/token2-otp-cli",
     "zen-browser": "github:youwen5/zen-browser-flake"
   },
   "apple-silicon": {
@@ -252,12 +252,17 @@
     "lastModified": 1782493730
   },
   "token2": {
-    "type": "git",
-    "url": "ssh://git@codeberg.org/0x7E/token2-totp-cli",
-    "ref": "HEAD",
-    "rev": "da509b5bc6f2162050414d193d736b66f4f3b85d",
-    "narHash": "sha256-GHKfaeXkCXiXSF6AjgbWc/e8+hf1UmSZMvMBQq+zABM=",
-    "lastModified": 1772240542
+    "type": "github",
+    "owner": "token2",
+    "repo": "token2-otp-cli",
+    "rev": "c12197949271600f5576ce90ce5190fe2a84e7f5",
+    "narHash": "sha256-LTIHehdgC8e8yjGtWEA+q18EtT1pARvXImXhbcxoqaU=",
+    "lastModified": 1785781441,
+    "archive": {
+      "hash": "sha256-8r/cNyDdGsh30jkvLmqD0wedc99YBKCn2NDPkAYRSUo=",
+      "outHash": "sha256-6LBzCSJJAF+gKVzAE0bSG/GlaQPPtubRi800PFEFA04="
+    },
+    "public": true
   },
   "zen-browser": {
     "type": "github",
