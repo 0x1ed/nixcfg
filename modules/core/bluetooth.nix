@@ -30,6 +30,7 @@
         enable = true;
         settings = {
           General = {
+            ControllerMode = "bredr";
             MultiProfile = "multiple";
             Privacy = "device";
             FastConnectable = true;
