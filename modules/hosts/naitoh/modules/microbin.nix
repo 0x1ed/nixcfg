@@ -17,6 +17,8 @@
         port = 8099;
       };
 
+      persist.directories = [ stateDir ];
+
       users.groups.microbin = { };
       users.users.microbin = {
         isSystemUser = true;

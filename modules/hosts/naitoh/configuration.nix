@@ -26,6 +26,7 @@
         "/var/lib/containers"
         "/var/lib/postgresql"
         "/var/lib/recyclarr"
+        "/var/cache"
       ];
 
       # automatically turn off display after 60s of inactivity

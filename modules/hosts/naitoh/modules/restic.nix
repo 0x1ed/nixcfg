@@ -107,7 +107,18 @@
           ];
         })
         // (createBackups "media" {
-          paths = [ "/data/main/.state" ];
+          paths = [
+            "/data/main/.state"
+            "/var/lib/radicale"
+            "/var/lib/microbin-container"
+            "/var/lib/graine"
+            "/var/lib/pocket-id"
+            "/var/lib/qui"
+            "/var/lib/tailscale"
+            "/var/lib/private/autobrr"
+            "/var/lib/private/beszel-agent"
+            "/var/lib/private/beszel-hub"
+          ];
           day = "Sun";
         })
         // (createBackups "git" {
