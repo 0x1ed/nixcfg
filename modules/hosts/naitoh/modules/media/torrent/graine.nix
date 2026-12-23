@@ -5,9 +5,9 @@
       me.services.graine = {
         subdomain = "graine";
         port = 3000;
-        sso = true;
       };
 
+      me.hostSecrets."oidc/graine" = { };
       me.hostSecrets."autobrr/api_key" = { };
 
       virtualisation.oci-containers.containers.graine =
@@ -58,6 +58,21 @@
                   "radarr"
                 ];
 
+                auth = {
+                  enabled = true;
+                  cookie_secure = true;
+                  mode = "oidc";
+
+                  oidc = {
+                    issuer_url = config.me.services.pocket-id.url;
+                    client_id = "fc621c86-262d-46fc-90ea-15cbd05e0f75";
+                    client_secret_file = "/run/secrets/graine-oidc-client-secret";
+                    redirect_url = "${config.me.services.graine.url}/auth/oidc/callback";
+                    auto_redirect = true;
+                    allowed_subjects = [ config.me.oidcSubject ];
+                  };
+                };
+
                 trackers = [
                   {
                     name = "DIGITALCORE";
@@ -105,6 +120,7 @@
               "${config.sops.secrets."sonarr/api_key".path}:/run/secrets/sonarr-api-key:ro"
               "${config.sops.secrets."radarr/api_key".path}:/run/secrets/radarr-api-key:ro"
               "${config.sops.secrets."autobrr/api_key".path}:/run/secrets/autobrr-api-key:ro"
+              "${config.sops.secrets."oidc/graine".path}:/run/secrets/graine-oidc-client-secret:ro"
               "/var/lib/graine:/var/lib/graine"
               "/data/shared:/data/shared:ro"
             ];
