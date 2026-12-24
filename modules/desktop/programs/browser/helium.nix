@@ -1,6 +1,5 @@
 let
   extensions = {
-    ublock = "cjpalhdlnbpafiamejdnhcphjbkeiagm";
     stylus = "clngdbkpkpeebahjckkjfobafhncgmne";
     vimium = "dbepggeogbaibhgnhhndojpepiihcmeb";
     keyguard = "pbgoonibllaljhcpadklliddccmhdehh";
@@ -80,17 +79,38 @@ let
         }
       ];
 
-      "3rdparty".extensions = {
-        ${extensions.ublock}.adminSettings = builtins.toJSON {
-          userSettings = {
-            uiAccentCustom = true;
-            uiAccentCustom0 = "#98971a";
-            cloudStorageEnabled = false;
-            importedLists = [ ];
-            advancedUserEnabled = true;
-            firewallPaneMinimized = false;
-          };
-          selectedFilterLists = [
+      "3rdparty".extensions.blockjmkbacgjkknlgpkjjiijinjdanf = {
+        userSettings = [
+          [
+            "uiAccentCustom"
+            "true"
+          ]
+          [
+            "uiAccentCustom0"
+            "#98971a"
+          ]
+          [
+            "cloudStorageEnabled"
+            "false"
+          ]
+          [
+            "importedLists"
+            ""
+          ]
+          [
+            "advancedUserEnabled"
+            "true"
+          ]
+          [
+            "firewallPaneMinimized"
+            "false"
+          ]
+        ];
+
+        toOverwrite = {
+          filterLists = [
+            "helium-annoyances"
+            "helium-unbreak"
             "user-filters"
             "ublock-filters"
             "ublock-badware"
@@ -113,6 +133,7 @@ let
             "adguard-cookies"
             "ublock-cookies-adguard"
             "fanboy-social"
+            "fanboy-ai-suggestions"
             "adguard-social"
             "fanboy-thirdparty_social"
             "easylist-chat"
@@ -126,11 +147,16 @@ let
             "ublock-annoyances"
             "FRA-0"
           ];
-          hiddenSettings = {
-            userResourcesLocation = "https://github.com/pixeltris/TwitchAdSolutions/raw/master/vaft/vaft-ublock-origin.js";
-          };
-          "userFilters" = builtins.readFile ./uBlockFilters.txt;
+
+          filters = lib.splitString "\n" (builtins.readFile ./uBlockFilters.txt);
         };
+
+        advancedSettings = [
+          [
+            "userResourcesLocation"
+            "https://raw.githubusercontent.com/ryanbr/TwitchAdSolutions/master/vaft/vaft-ublock-origin.js"
+          ]
+        ];
       };
     }
     // mkDisabledPermissions [
