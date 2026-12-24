@@ -17,6 +17,11 @@
 
       packages = [ keyguard ];
 
+      persistUser = [
+        ".local/share/keyguard"
+        ".local/share/keyguard.instance"
+      ];
+
       xdg.desktopEntries."com.artemchep.keyguard" = {
         name = "Keyguard";
         comment = "Password manager";
