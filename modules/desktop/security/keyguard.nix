@@ -7,7 +7,11 @@
     }:
     let
       keyguard = pkgs.callPackage ./_keyguard.nix { };
+
+      keyguardDataHome = "/persist/home/${config.me.user}/.local/share";
+      # wrapped to set scaling properly and because it doesn't like writing to a mountpoint (preservation)
       keyguardLauncher = pkgs.writeShellScriptBin "keyguard" ''
+        export XDG_DATA_HOME="${keyguardDataHome}"
         export JAVA_TOOL_OPTIONS="''${JAVA_TOOL_OPTIONS:+$JAVA_TOOL_OPTIONS }-Dkeyguard.uiScale=${toString config.me.desktop.scaling}"
         exec ${keyguard}/bin/keyguard "$@"
       '';
@@ -15,11 +19,17 @@
     {
       unfree-packages = [ "keyguard" ];
 
-      packages = [ keyguard ];
+      packages = [ keyguardLauncher ];
 
       persistUser.directories = [
-        ".local/share/keyguard"
-        ".local/share/keyguard.instance"
+        {
+          directory = ".local/share/keyguard";
+          mode = "0700";
+        }
+        {
+          directory = ".local/share/keyguard.instance";
+          mode = "0700";
+        }
       ];
 
       xdg.desktopEntries."com.artemchep.keyguard" = {
