@@ -168,6 +168,7 @@
             podman-cleanuparr.service \
             podman-home-assistant.service \
             podman-microbin.service \
+            podman-vaultwarden.service \
             podman-graine.service
         '';
 

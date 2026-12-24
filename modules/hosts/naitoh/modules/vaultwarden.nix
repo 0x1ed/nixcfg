@@ -1,7 +1,6 @@
 {
   flake.modules.nixos.naitoh =
     {
-      pkgs,
       config,
       ...
     }:
@@ -22,19 +21,12 @@
 
       virtualisation.oci-containers.containers.vaultwarden =
         let
-          name = "vaultwarden/server";
-          version = "testing";
+          name = "docker.io/vaultwarden/server";
+          version = "latest";
         in
         {
           image = name + ":" + version;
-
-          imageFile = pkgs.dockerTools.pullImage {
-            imageName = name;
-            imageDigest = "sha256:9974f93896e843fdb6cfaf8cf2f198621c9d02740792702f2cf49d556c8a4ce9";
-            sha256 = "sha256-YYztB/4LocD8p58St0FwxNRb8qSjYLrJhkLIyuj52T8=";
-
-            finalImageTag = version;
-          };
+          pull = "always";
 
           ports = [
             "127.0.0.1:${toString port}:80"
