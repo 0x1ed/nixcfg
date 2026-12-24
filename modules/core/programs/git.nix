@@ -153,7 +153,7 @@
         description = "Add keys to SSH agent";
         after = [ "ssh-agent.service" ];
         bindsTo = [ "ssh-agent.service" ];
-        upheldBy = [ "ssh-agent.service" ];
+        wantedBy = [ "ssh-agent.service" ];
 
         serviceConfig = {
           Type = "oneshot";
