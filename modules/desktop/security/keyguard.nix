@@ -17,7 +17,7 @@
 
       packages = [ keyguard ];
 
-      persistUser = [
+      persistUser.directories = [
         ".local/share/keyguard"
         ".local/share/keyguard.instance"
       ];
