@@ -232,7 +232,7 @@
                 "is_floating:1,title:About"
                 "is_floating:1,title:Organizer"
                 "is_floating:1,title:Preferences"
-                "is_floating:1,app_id:Main|Matplotlib"
+                "is_floating:1,app_id:^(Main|Matplotlib)$"
                 "is_global:1,is_floating:1,title:Picture in picture"
               ]
               ++ assignRules
