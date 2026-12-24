@@ -8,6 +8,8 @@
     let
       inherit (config.me.services.microbin) port;
       stateDir = "/var/lib/microbin-container";
+      persistDir = "/persist${stateDir}";
+      mountUnit = "var-lib-microbin\\x2dcontainer.mount";
       dataDir = "${stateDir}/data";
       btrfs = "${pkgs.btrfs-progs}/bin/btrfs";
     in
@@ -17,7 +19,14 @@
         port = 8099;
       };
 
-      persist.directories = [ stateDir ];
+      persist.directories = [
+        {
+          directory = stateDir;
+          user = "microbin";
+          group = "microbin";
+          mode = "0700";
+        }
+      ];
 
       users.groups.microbin = { };
       users.users.microbin = {
@@ -109,39 +118,47 @@
       # Hard 5 GiB limit, including rootless Podman storage.
       systemd.services.microbin-quota = {
         description = "MicroBin Btrfs quota";
-        unitConfig.RequiresMountsFor = "/var/lib";
 
-        serviceConfig.Type = "oneshot";
+        requiredBy = [ mountUnit ];
+        before = [ mountUnit ];
+
+        unitConfig.RequiresMountsFor = "/persist";
+
+        serviceConfig = {
+          Type = "oneshot";
+          RemainAfterExit = true;
+        };
 
         script = ''
           set -euo pipefail
 
-          if [ ! -e "${stateDir}" ]; then
-            ${btrfs} subvolume create "${stateDir}"
-          fi
+          install -d -m 0755 "''${persistDir%/*}"
 
-          ${btrfs} subvolume show "${stateDir}" >/dev/null
+          if ! ${btrfs} subvolume show "${persistDir}" >/dev/null 2>&1; then
+            if [ -d "${persistDir}" ]; then
+              rmdir "${persistDir}"
+                fi
 
-          chown microbin:microbin "${stateDir}"
-          chmod 0700 "${stateDir}"
+                ${btrfs} subvolume create "${persistDir}"
+                fi
 
-          if ! ${btrfs} quota status --is-enabled "${stateDir}"; then
-            ${btrfs} quota enable --simple "${stateDir}"
-          fi
+                if ! ${btrfs} quota status --is-enabled /persist; then
+                  ${btrfs} quota enable --simple /persist
+                    fi
 
-          ${btrfs} qgroup limit 5G "${stateDir}"
-
-          install -d -m 0700 -o microbin -g microbin "${dataDir}"
+                    ${btrfs} qgroup limit 5G "${persistDir}"
         '';
       };
 
       systemd.services.podman-microbin = {
-        requires = [ "microbin-quota.service" ];
-        after = [ "microbin-quota.service" ];
+        requires = [ mountUnit ];
+        after = [ mountUnit ];
 
         serviceConfig.ExecStartPost = "${config.virtualisation.podman.package}/bin/podman image prune --all --force";
 
         preStart = ''
+          install -d -m 0700 "${dataDir}"
+
           ${pkgs.podman}/bin/podman network exists microbin-internal ||
             ${pkgs.podman}/bin/podman network create \
               --internal --disable-dns microbin-internal
