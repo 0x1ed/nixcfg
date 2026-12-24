@@ -424,6 +424,16 @@
               notification = {
                 background_opacity = 1.0;
                 position = "top_center";
+                filter_order = [ "keyguard" ];
+                filter.keyguard = {
+                  allow_permanent = true;
+                  bypass_dnd = false;
+                  enabled = true;
+                  match_content = ".*Watchtower.*";
+                  play_sound = false;
+                  save_history = false;
+                  show_toast = false;
+                };
                 show_app_name = false;
                 border = false;
               };
