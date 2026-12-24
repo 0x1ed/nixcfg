@@ -14,10 +14,8 @@
   libXtst,
   libxinerama,
   libxrandr,
-  makeDesktopItem,
   makeWrapper,
   stdenv,
-  symlinkJoin,
   udev,
 }:
 
@@ -91,22 +89,5 @@ let
       mainProgram = "keyguard";
     };
   };
-
-  desktop = makeDesktopItem {
-    name = "keyguard";
-    desktopName = "Keyguard";
-    exec = "keyguard";
-    icon = "dialog-password";
-    categories = [
-      "Utility"
-      "Security"
-    ];
-  };
 in
-symlinkJoin {
-  name = "keyguard-${version}";
-  paths = [
-    app
-    desktop
-  ];
-}
+app

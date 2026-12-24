@@ -1,30 +1,35 @@
 {
   flake.modules.nixos.desktop =
     {
-      config,
-      lib,
       pkgs,
+      config,
       ...
     }:
     let
       keyguard = pkgs.callPackage ./_keyguard.nix { };
+      keyguardLauncher = pkgs.writeShellScriptBin "keyguard" ''
+        export JAVA_TOOL_OPTIONS="''${JAVA_TOOL_OPTIONS:+$JAVA_TOOL_OPTIONS }-Dkeyguard.uiScale=${toString config.me.desktop.scaling}"
+        exec ${keyguard}/bin/keyguard "$@"
+      '';
     in
     {
       unfree-packages = [ "keyguard" ];
 
       packages = [ keyguard ];
 
-      hj.xdg.data.files = {
-        "applications/keyguard.desktop".text = ''
-          [Desktop Entry]
-          Type=Application
-          Name=Keyguard
-          Comment=Password manager
-          Exec=${pkgs.coreutils}/bin/env JAVA_TOOL_OPTIONS=-Dkeyguard.uiScale=${toString config.me.desktop.scaling} ${keyguard}/bin/keyguard
-          Icon=dialog-password
-          Categories=Utility;Security;
-          Terminal=false
-        '';
+      xdg.desktopEntries."com.artemchep.keyguard" = {
+        name = "Keyguard";
+        comment = "Password manager";
+        exec = "${keyguardLauncher}/bin/keyguard";
+        icon = "dialog-password";
+        terminal = false;
+        categories = [
+          "Utility"
+          "Security"
+        ];
+        settings = {
+          StartupWMClass = "com-artemchep-keyguard-MainKt";
+        };
       };
 
       hj.xdg.config.files."net.imput.helium/NativeMessagingHosts/com.artemchep.keyguard.json".text =
@@ -34,7 +39,9 @@
             description = "Keyguard browser connector";
             path = "${keyguard}/lib/app/resources/keyguard-browser-host";
             type = "stdio";
-            allowed_origins = [ "chrome-extension://pbgoonibllaljhcpadklliddccmhdehh/" ];
+            allowed_origins = [
+              "chrome-extension://pbgoonibllaljhcpadklliddccmhdehh/"
+            ];
           };
     };
 }
