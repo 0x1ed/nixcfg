@@ -35,18 +35,10 @@
       ...
     }:
     {
-      options.me.desktop = {
-        refreshRate = lib.mkOption {
-          type = lib.types.int;
-          default = 60;
-          description = "Refresh rate (for smooth scrolling settings in zen)";
-        };
-
-        browser = lib.mkOption {
-          type = lib.types.str;
-          default = "helium";
-          description = "Default browser";
-        };
+      options.me.desktop.browser = lib.mkOption {
+        type = lib.types.str;
+        default = "helium";
+        description = "Default browser";
       };
 
       config = {

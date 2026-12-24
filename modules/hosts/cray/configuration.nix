@@ -6,7 +6,6 @@
         encryption.enable = true;
         secureBoot.enable = true;
       };
-      desktop.refreshRate = 240;
     };
 
     boot.supportedFilesystems = [ "ntfs" ];

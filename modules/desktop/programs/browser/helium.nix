@@ -3,12 +3,11 @@ let
     ublock = "cjpalhdlnbpafiamejdnhcphjbkeiagm";
     stylus = "clngdbkpkpeebahjckkjfobafhncgmne";
     vimium = "dbepggeogbaibhgnhhndojpepiihcmeb";
-    bitwarden = "nngceckbapebfimnlniiiahkandclblb";
+    keyguard = "pbgoonibllaljhcpadklliddccmhdehh";
     removeYoutubeSuggestions = "cdhdichomdnlaadbndgmagohccgpejae";
     sponsorBlock = "mnjggcdmjocbbbhaepdhchncahnbgone";
     deArrow = "enamippconapkdmgfgjchkhakpfinmaj";
     detachTab = "jalaajddhemiiilfhmenogfbpkbgglkk";
-    captchaBuster = "mpbjkejclgfgadiemmefgebjfooflfhl";
     _7tv = "ammjkodgmmoknidbanneddgankgfejfh";
   };
 
@@ -73,6 +72,11 @@ let
         "https://chrome.google.com/webstore/*"
         "https://clients2.9oo91e.qjz9zk/service/update2/crx"
       ];
+
+      ExtensionSettings = lib.genAttrs (lib.attrValues extensions) (_: {
+        installation_mode = "normal_installed";
+        update_url = "https://clients2.google.com/service/update2/crx";
+      });
 
       SiteSearchSettings = [
         {
@@ -158,6 +162,7 @@ in
                   flags = [
                     "--enable-features=HeliumMiddleClickAutoscroll"
                     "--no-first-run"
+                    # necessary to get current tabs for my bookmark script
                     "--remote-debugging-port=9800"
                   ];
                 in
