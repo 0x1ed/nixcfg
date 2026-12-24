@@ -49,7 +49,16 @@ local actionBindings = {}
 local BODY_WIDTH = 500
 local SCROLL_GUTTER = 24
 local RESULT_ICON_WIDTH = 38
-local ICON_BATCH_SIZE = 12 -- background batches; exhaust all 100 displayed results
+local SEARCH_DEBOUNCE_MS = 180
+local SEARCH_BATCH_SIZE = 32
+local SEARCH_RESULT_LIMIT = 100 -- Preserve the previous keyboard-navigation ceiling.
+local SEARCH_PAGE_SIZE = 24 -- Build only one page of result widgets at a time.
+local searchPending = false
+local searchDeadlineMs = 0
+local searchCursor = 1
+local searchTerm = ""
+local searchScored = {}
+local ICON_BATCH_SIZE = 6 -- keep each icon completion callback's UI work bounded
 -- Scrollbars are drawn by Noctalia. Reserve their gutter only when content
 -- needs scrolling; avoid a permanent blank strip beside short lists.
 local EDIT_SCROLL_PADDING = 8
@@ -162,37 +171,102 @@ local function writeRequest(payload)
   return ok == true
 end
 
+-- Keep at most SEARCH_RESULT_LIMIT ranked hits, but only build a small page
+-- of UI rows. Additional results are appended as the user scrolls or navigates.
+local function extendSearchResults()
+  local first = #visible + 1
+  local last = math.min(#searchScored, #visible + SEARCH_PAGE_SIZE)
+  for i = first, last do
+    visible[i] = searchScored[i].item
+  end
+  return last >= first
+end
+
+-- Search is intentionally split across frame ticks. No single Luau callback
+-- scores the entire vault or sorts an unbounded result list.
 local function filterItems()
-  local scored = {}
-  local search = noctalia.string.trim(query)
-  for _, item in ipairs(items) do
-    local points = 0
-    if search ~= "" then
-      local inName = noctalia.fuzzyScore(search, item.name or "")
-      local inOther = noctalia.fuzzyScore(search, item.search or "")
-      if inName ~= nil then points = 1000000 + inName
-      elseif inOther ~= nil then points = inOther
-      else continue end
-    end
-    table.insert(scored, { item = item, points = points })
-  end
-  if search ~= "" then
-    table.sort(scored, function(a, b)
-      if a.points ~= b.points then return a.points > b.points end
-      return (a.item.name or "") < (b.item.name or "")
-    end)
-  end
-  matchedCount = #scored
+  searchTerm = noctalia.string.trim(query)
+  searchScored = {}
+  searchCursor = 1
+  matchedCount = 0
   visible = {}
-  for i, entry in ipairs(scored) do
-    if i > 100 then break end
-    table.insert(visible, entry.item)
+  selected = 1
+
+  if searchTerm == "" then
+    -- The backend already returns the vault sorted by name.
+    matchedCount = #items
+    for i = 1, math.min(#items, SEARCH_RESULT_LIMIT) do
+      searchScored[i] = { item = items[i], points = 0 }
+    end
+    searchPending = false
+    extendSearchResults()
+    return
   end
-  if selected > #visible then selected = #visible end
-  if selected < 1 then selected = 1 end
+
+  searchPending = true
+  searchDeadlineMs = noctalia.nowMs() + SEARCH_DEBOUNCE_MS
+  if panelShown then panel.setNeedsFrameTick(true) end
+end
+
+local function searchEntryBefore(a, b)
+  if a.points ~= b.points then return a.points > b.points end
+  return (a.item.name or "") < (b.item.name or "")
+end
+
+local function processSearchBatch()
+  if not searchPending or not panelShown or mode ~= "search" or vault ~= "unlocked" then
+    searchPending = false
+    return
+  end
+  if noctalia.nowMs() < searchDeadlineMs then return end
+
+  local processed = 0
+  while searchCursor <= #items and processed < SEARCH_BATCH_SIZE do
+    local item = items[searchCursor]
+    searchCursor += 1
+    processed += 1
+
+    local nameScore = noctalia.fuzzyScore(searchTerm, item.name or "")
+    local points = nil
+    if nameScore ~= nil then
+      points = 1000000 + nameScore
+    else
+      points = noctalia.fuzzyScore(searchTerm, item.search or "")
+    end
+
+    if points ~= nil then
+      matchedCount += 1
+      local candidate = { item = item, points = points }
+      local insertAt = #searchScored + 1
+      for i, current in ipairs(searchScored) do
+        if searchEntryBefore(candidate, current) then
+          insertAt = i
+          break
+        end
+      end
+      if insertAt <= SEARCH_RESULT_LIMIT then
+        table.insert(searchScored, insertAt, candidate)
+        if #searchScored > SEARCH_RESULT_LIMIT then
+          table.remove(searchScored)
+        end
+      end
+    end
+  end
+
+  if searchCursor > #items then
+    visible = {}
+    extendSearchResults()
+    if selected > #visible then selected = #visible end
+    if selected < 1 then selected = 1 end
+    searchPending = false
+    render()
+    if useWebsiteIcons and fetchIcons ~= nil then fetchIcons() end
+    if heldKey == nil then panel.setNeedsFrameTick(false) end
+  end
 end
 
 loadDetail = function(id)
+  if searchPending then return end
   if mode == "detail" and selectedItem == id and (openingItem or detail ~= nil) then return end
   selectedItem = id
   detailScrollObserved = nil
@@ -231,6 +305,7 @@ local function applyOpen(data)
     items = {}
     visible = {}
     matchedCount = 0
+    searchPending = false
   end
 end
 
@@ -326,6 +401,9 @@ local function back()
   elseif mode == "search" then
     panel.close()
     return
+  end
+  if mode == "search" then
+    filterItems()
   end
   render()
   if mode == "search" and fetchIcons ~= nil then fetchIcons() end
@@ -445,21 +523,12 @@ local function save()
         end
       end
       if not replaced then table.insert(items, summary) end
-      table.sort(items, function(a, b) return (a.name or "") < (b.name or "") end)
-      filterItems()
-      local found = false
-      for i, item in ipairs(visible) do
-        if item.id == summary.id then
-          selected = i
-          found = true
-          break
-        end
-      end
-      if not found then
-        query = summary.name or ""
-        searchKey += 1
-        filterItems()
-      end
+      -- Avoid sorting the entire vault in this callback. Focus the edited item
+      -- through the normal bounded search pipeline instead.
+      query = summary.name or ""
+      searchKey += 1
+      -- Rebuild the search results when returning from this detail view.
+      -- Running the search while mode == "detail" would cancel its own batches.
     end
   end, true, function()
     saving = false
@@ -604,7 +673,10 @@ local function searchContent()
       }))
   end
   if #rows == 0 then
-    table.insert(rows, ui.label({ text = "No matches", color = "on_surface_variant", textAlign = "center" }))
+    table.insert(rows, ui.label({
+      text = if searchPending then "Searching…" else "No matches",
+      color = "on_surface_variant", textAlign = "center"
+    }))
   end
 
   return ui.column({ key = "view-search", width = BODY_WIDTH, flexGrow = 1,
@@ -616,20 +688,29 @@ local function searchContent()
         selected = 1
         filterItems()
         render()
-        if fetchIcons ~= nil then fetchIcons() end
+        if searchTerm == "" and fetchIcons ~= nil then fetchIcons() end
       end,
       -- onKey handles confirmation; avoid a second activation via onSubmit.
     }),
     ui.row({ key = "search-count", width = BODY_WIDTH, height = 20, align = "center" }, {
-      ui.label({ text = tostring(#visible) .. (if matchedCount > #visible then "+" else "") .. " results",
-        color = "on_surface_variant", fontSize = 12 }),
+      ui.label({
+        text = if searchPending then "Searching…" else
+          tostring(#visible) .. (if matchedCount > #visible then "+" else "") .. " results",
+        color = "on_surface_variant", fontSize = 12
+      }),
     }),
     ui.scroll({ key = "search-scroll", width = BODY_WIDTH, flexGrow = 1,
       gap = 6, align = "stretch", justify = "start",
-      revealKey = "hit-" .. tostring(selected) }, rows),
+      revealKey = "hit-" .. tostring(selected),
+      onScroll = function(offset, maximum)
+        local remaining = (tonumber(maximum) or 0) - (tonumber(offset) or 0)
+        if not searchPending and remaining < 100 and extendSearchResults() then
+          render()
+          if fetchIcons ~= nil then fetchIcons() end
+        end
+      end }, rows),
   })
 end
-
 local function detailsContent()
   if detail == nil then
     return ui.column({ key = "view-detail-pending", width = BODY_WIDTH,
@@ -805,7 +886,7 @@ render = function()
 end
 
 local function activate()
-  if busy then return end
+  if busy or (mode == "search" and searchPending) then return end
   if mode == "search" and visible[selected] ~= nil then
     loadDetail(visible[selected].id)
   elseif mode == "detail" and entryRows[selectedField] ~= nil then
@@ -822,6 +903,10 @@ local function moveSelection(delta)
     return
   end
   if mode ~= "search" and mode ~= "detail" then return end
+  if mode == "search" and searchPending then return end
+  if mode == "search" and delta > 0 and selected >= #visible then
+    extendSearchResults()
+  end
   local total = if mode == "search" then #visible else #entryRows
   if total < 1 then return end
   if mode == "search" then
@@ -847,7 +932,8 @@ function onKey(chord, pressed, _repeated)
   if pressed ~= true and pressed ~= "true" then
     if heldKey == chord then
       heldKey = nil
-      panel.setNeedsFrameTick(false)
+      -- Search may still be processing after the navigation key is released.
+      panel.setNeedsFrameTick(searchPending or (panelShown and vault == "loading"))
     end
     return
   end
@@ -885,21 +971,31 @@ function onFrameTick(deltaMs)
       render()
     end
   end
-  if heldKey == nil then return end
-  repeatElapsed += delta
-  if repeatElapsed < 340 then return end
-  local expected = math.floor((repeatElapsed - 340) / 65) + 1
-  if expected <= repeatCount then return end
-  local delta = navigationDirection(heldKey)
-  if delta == 0 or busy or saving or vault ~= "unlocked" then return end
-  repeatCount = expected
-  moveSelection(delta)
+  if searchPending then
+    processSearchBatch()
+  end
+
+  if heldKey ~= nil then
+    repeatElapsed += delta
+    if repeatElapsed >= 340 then
+      local expected = math.floor((repeatElapsed - 340) / 65) + 1
+      if expected > repeatCount then
+        local direction = navigationDirection(heldKey)
+        if direction ~= 0 and not busy and not saving and vault == "unlocked" then
+          repeatCount = expected
+          moveSelection(direction)
+        end
+      end
+    end
+  elseif not searchPending and not (panelShown and vault == "loading") then
+    panel.setNeedsFrameTick(false)
+  end
 end
 
 -- Optional website icons are fetched out of band. No remote requests unless
 -- explicitly enabled; Noctalia ui.image only accepts local files.
 fetchIcons = function()
-  if not useWebsiteIcons or iconsRunning or vault ~= "unlocked" or mode ~= "search"
+  if not useWebsiteIcons or searchTerm ~= "" or iconsRunning or vault ~= "unlocked" or mode ~= "search"
     or noctalia.nowMs() < iconRetryAtMs then return end
   local ids = {}
   -- Process the entire currently displayed list, not just the first page.
@@ -976,6 +1072,8 @@ end
 local function resetUnlockedState()
   mode = "search"
   query = ""
+  searchPending = false
+  searchScored = {}
   selected = 1
   selectedItem = nil
   selectedField = 1
@@ -1039,12 +1137,12 @@ local function showUnlockedPanel()
     resetUnlockedState()
     knownEpoch = epoch
     items = noctalia.state.get("vault_initial_items") or {}
-    filterItems()
   end
   if type(items) ~= "table" then items = {} end
   useWebsiteIcons = noctalia.getConfig("website_icons") == true
   vault = "unlocked"
-  if heldKey == nil then panel.setNeedsFrameTick(false) end
+  filterItems()
+  if heldKey == nil then panel.setNeedsFrameTick(searchPending) end
   busy = false
   saving = false
   message = ""
@@ -1168,6 +1266,8 @@ function onClose()
   iconAttempted = {} -- an in-flight fetch may have been invalidated by this close
   iconRetryAtMs = 0 -- permit retry after reopening if a prior worker failed
   panel.setNeedsFrameTick(false)
+  searchPending = false
+  searchScored = {}
   revealedFields = {} -- hide revealed fields when closing the panel
   nextTotpRefresh = 0
   totpRefreshPending = false
