@@ -16,7 +16,10 @@
 
       me = {
         boot.encryption.enable = true;
-        desktop.barFontSize = 11;
+        desktop = {
+          barFontSize = 11;
+          scaling = 1.8;
+        };
       };
 
       vars.GDK_SCALE = "2";
