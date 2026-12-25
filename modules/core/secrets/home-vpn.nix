@@ -7,7 +7,18 @@
       inherit (config.me) user;
     in
     {
-      persist.directories = [ "/var/lib/tailscale" ];
+      persist.directories = [
+        "/var/lib/tailscale"
+        "/etc/rayfish"
+        "/var/lib/rayfish"
+        "/var/log/rayfish"
+      ];
+
+      services.rayfish = {
+        enable = true;
+        operatorUser = config.me.user;
+        package = mv.latest.rayfish;
+      };
 
       networking.firewall = {
         trustedInterfaces = [ config.services.tailscale.interfaceName ];
