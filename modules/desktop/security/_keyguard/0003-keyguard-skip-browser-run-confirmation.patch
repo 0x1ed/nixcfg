@@ -1,0 +1,34 @@
+diff --git a/common/src/commonMain/kotlin/com/artemchep/keyguard/common/service/browser/BrowserPairingFlow.kt b/common/src/commonMain/kotlin/com/artemchep/keyguard/common/service/browser/BrowserPairingFlow.kt
+--- a/common/src/commonMain/kotlin/com/artemchep/keyguard/common/service/browser/BrowserPairingFlow.kt
++++ b/common/src/commonMain/kotlin/com/artemchep/keyguard/common/service/browser/BrowserPairingFlow.kt
+@@ -223,7 +223,3 @@
+         } else {
+-            approvals.ask(
+-                session = session(),
+-                pairingName = currentPairing()?.name,
+-                operation = BrowserOperation.Authorize(code = code),
+-            )
++            BrowserApproval.Approved(name = currentPairing()?.name)
+         }
+diff --git a/browserExtension/src/lib/background/pairingFlow.ts b/browserExtension/src/lib/background/pairingFlow.ts
+--- a/browserExtension/src/lib/background/pairingFlow.ts
++++ b/browserExtension/src/lib/background/pairingFlow.ts
+@@ -263,1 +263,8 @@
+-    if (this.stillPaired(active, pairing)) this.host.setStatus(unconfirmed({ phase: "idle" }));
++    if (this.stillPaired(active, pairing)) {
++      this.host.setStatus(unconfirmed({ phase: "idle" }));
++      try {
++        await this.confirmRun(active);
++      } catch {
++        // Keep this session; confirmRun leaves a retryable failure state.
++      }
++    }
+@@ -291,7 +291,6 @@
+-      const { code, extensionNonce } = await this.exchangeCode(active, handshake, "authorize", (commit) =>
++      const { extensionNonce } = await this.exchangeCode(active, handshake, "authorize", (commit) =>
+         this.host.request(active, "authorize_commit", { commit }),
+       );
+       if (!this.stillPaired(active, pairing)) throw new CallFailure("disconnected");
+       const reveal = this.host.request(active, "authorize_reveal", { nonce: toBase64(extensionNonce) });
+-      this.host.setStatus(unconfirmed({ phase: "confirm", code }));
+       const { vault, token } = await reveal;

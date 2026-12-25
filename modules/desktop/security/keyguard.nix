@@ -6,14 +6,14 @@
       ...
     }:
     let
-      keyguard = pkgs.callPackage ./_keyguard.nix { };
+      keyguard = pkgs.callPackage ./_keyguard/package.nix { };
 
       keyguardDataHome = "/persist/home/${config.me.user}/.local/share";
       # wrapped to set scaling properly and because it doesn't like writing to a mountpoint (preservation)
       keyguardLauncher = pkgs.writeShellScriptBin "keyguard" ''
         export XDG_DATA_HOME="${keyguardDataHome}"
         export JAVA_TOOL_OPTIONS="''${JAVA_TOOL_OPTIONS:+$JAVA_TOOL_OPTIONS }-Dkeyguard.uiScale=${toString config.me.desktop.scaling}"
-        exec ${keyguard}/bin/keyguard "$@"
+        exec ${keyguard}/bin/Keyguard "$@"
       '';
     in
     {
