@@ -63,7 +63,8 @@ stdenv.mkDerivation (finalAttrs: {
   patches = [
     ./0001-scope-compose-maven-repository.patch
     ./0002-disable-compose-aot.patch
-    ./0003-keyguard-skip-browser-run-confirmation.patch
+    ./0003-skip-browser-run-confirmation.patch
+    ./0004-fix-keyguard-popups.patch
   ];
 
   postPatch = ''

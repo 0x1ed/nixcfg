@@ -1,0 +1,37 @@
+diff --git a/desktopApp/src/jvmMain/kotlin/com/artemchep/keyguard/desktop/ui/AgentRequestWindow.kt b/desktopApp/src/jvmMain/kotlin/com/artemchep/keyguard/desktop/ui/AgentRequestWindow.kt
+--- a/desktopApp/src/jvmMain/kotlin/com/artemchep/keyguard/desktop/ui/AgentRequestWindow.kt
++++ b/desktopApp/src/jvmMain/kotlin/com/artemchep/keyguard/desktop/ui/AgentRequestWindow.kt
+@@ -91,14 +91,14 @@ internal fun ApplicationScope.AgentRequestWindow(
+         },
+         title = title,
+         state = rememberWindowState(
+-            size = DpSize(320.dp, 420.dp),
++            size = DpSize(480.dp, 640.dp),
+             position = WindowPosition(Alignment.Center),
+         ),
+         decoration = WindowDecoration.Undecorated(),
+         transparent = true,
+         alwaysOnTop = true,
+-        resizable = false,
++        resizable = true,
+         type = agentApprovalWindowType,
+         focusRequestKey = focusRequestKey,
+         focusTag = focusTag,
+         icon = painterResource(Res.drawable.ic_keyguard),
+     ) {
+diff --git a/desktopApp/src/jvmMain/kotlin/com/artemchep/keyguard/desktop/ui/PasskeyVaultWindow.kt b/desktopApp/src/jvmMain/kotlin/com/artemchep/keyguard/desktop/ui/PasskeyVaultWindow.kt
+--- a/desktopApp/src/jvmMain/kotlin/com/artemchep/keyguard/desktop/ui/PasskeyVaultWindow.kt
++++ b/desktopApp/src/jvmMain/kotlin/com/artemchep/keyguard/desktop/ui/PasskeyVaultWindow.kt
+@@ -120,10 +120,12 @@ internal fun ApplicationScope.VaultRequestWindow(
+         ),
+         icon = painterResource(Res.drawable.ic_keyguard),
+         focusRequestKey = requestId,
+         focusTag = focusTag,
++        resizable = true,
++        type = agentApprovalWindowType,
+         onKeyEvent = navigationHost::handleKeyEvent,
+     ) {
+         val currentOnShown by rememberUpdatedState(onShown)
+         LaunchedEffect(requestId) {
+             currentOnShown()
+         }

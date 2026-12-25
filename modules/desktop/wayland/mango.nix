@@ -234,6 +234,7 @@
                 "is_floating:1,title:Preferences"
                 "is_floating:1,app_id:^(Main|Matplotlib)$"
                 "is_global:1,is_floating:1,title:Picture in picture"
+                "is_floating:1,width:440,height:440,offset_x:1,offset_y:1,title:^(Save login|Browser extension request)$"
               ]
               ++ assignRules
               ++ floatingRules;
