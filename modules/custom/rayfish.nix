@@ -34,70 +34,49 @@
       '';
 
       guiProxy = pkgs.writeText "rayfish-gui-proxy.py" ''
-        import http.client
-        import os
+        from http.client import HTTPConnection
         from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+        import os
 
-        TOKEN = os.environ["RAYFISH_GUI_TOKEN"]
-        BACKEND_PORT = int(os.environ["RAYFISH_GUI_BACKEND_PORT"])
-        LISTEN_PORT = int(os.environ["RAYFISH_GUI_LISTEN_PORT"])
-        MAX_BODY = 64 * 1024
-        BACKEND_TIMEOUT = 310
-
-        HOP_BY_HOP = {
-            "connection",
-            "keep-alive",
-            "proxy-authenticate",
-            "proxy-authorization",
-            "te",
-            "trailer",
-            "transfer-encoding",
-            "upgrade",
-            "host",
-            "content-length",
-            "x-rayfish-token",
-        }
+        token = os.environ["RAYFISH_GUI_TOKEN"]
+        backend_port = int(os.environ["RAYFISH_GUI_BACKEND_PORT"])
+        listen_port = int(os.environ["RAYFISH_GUI_LISTEN_PORT"])
 
 
-        class Handler(BaseHTTPRequestHandler):
-            protocol_version = "HTTP/1.1"
+        class Proxy(BaseHTTPRequestHandler):
+            def do_GET(self):
+                self.forward()
+
+            def do_POST(self):
+                self.forward()
 
             def forward(self):
-                self.close_connection = True
+                path = self.path
+                if self.command == "GET":
+                    path += ("&" if "?" in path else "?") + "token=" + token
 
-                try:
-                    length = int(self.headers.get("Content-Length", "0"))
-                except ValueError:
-                    self.send_error(400)
-                    return
-
-                if length < 0 or length > MAX_BODY:
+                length = int(self.headers.get("Content-Length", "0"))
+                if length > 64 * 1024:
                     self.send_error(413)
                     return
 
                 body = self.rfile.read(length) if length else None
-                path = self.path
-
-                if self.command == "GET":
-                    path += ("&" if "?" in path else "?") + "token=" + TOKEN
-
                 headers = {
                     key: value
                     for key, value in self.headers.items()
-                    if key.lower() not in HOP_BY_HOP
+                    if key.lower() not in {
+                        "host", "connection", "content-length", "x-rayfish-token"
+                    }
                 }
                 if self.command == "POST":
-                    headers["x-rayfish-token"] = TOKEN
-                headers["Connection"] = "close"
+                    headers["x-rayfish-token"] = token
 
-                conn = http.client.HTTPConnection(
-                    "127.0.0.1", BACKEND_PORT, timeout=BACKEND_TIMEOUT
-                )
+                conn = HTTPConnection("127.0.0.1", backend_port, timeout=310)
                 try:
                     conn.request(self.command, path, body=body, headers=headers)
                     response = conn.getresponse()
                     data = response.read()
-                except (OSError, http.client.HTTPException) as error:
+                except OSError as error:
                     self.send_error(502, explain=str(error))
                     return
                 finally:
@@ -105,26 +84,19 @@
 
                 self.send_response(response.status)
                 for key, value in response.getheaders():
-                    if key.lower() not in HOP_BY_HOP:
+                    if key.lower() not in {
+                        "connection", "keep-alive", "transfer-encoding", "content-length"
+                    }:
                         self.send_header(key, value)
                 self.send_header("Content-Length", str(len(data)))
                 self.end_headers()
-
-                try:
-                    self.wfile.write(data)
-                except (BrokenPipeError, ConnectionResetError):
-                    pass
-
-            do_GET = forward
-            do_POST = forward
+                self.wfile.write(data)
 
             def log_message(self, *_args):
                 pass
 
 
-        server = ThreadingHTTPServer(("127.0.0.1", LISTEN_PORT), Handler)
-        server.daemon_threads = True
-        server.serve_forever()
+        ThreadingHTTPServer(("127.0.0.1", listen_port), Proxy).serve_forever()
       '';
 
       guiService = pkgs.writeShellScript "rayfish-gui" ''
