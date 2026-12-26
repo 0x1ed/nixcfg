@@ -24,8 +24,6 @@
       me.hostSecrets."indexers/seedcore" = { };
       me.hostSecrets."indexers/digitalcore" = { };
 
-      networking.enableIPv6 = false;
-
       systemd.services.prowlarr.preStart =
         let
           trackers = [
