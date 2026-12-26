@@ -54,6 +54,14 @@
     {
       imports = [ self.modules.nixos.homeVpn ];
 
+      services.rayfish.gui.enable = true;
+
+      me.services.rayfish = {
+        subdomain = "ray";
+        port = config.services.rayfish.gui.port;
+        sso = true;
+      };
+
       services.tailscale = {
         useRoutingFeatures = "server";
         extraSetFlags = [
