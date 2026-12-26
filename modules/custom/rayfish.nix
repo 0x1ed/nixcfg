@@ -34,69 +34,65 @@
       '';
 
       guiProxy = pkgs.writeText "rayfish-gui-proxy.py" ''
-        from http.client import HTTPConnection
-        from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
         import os
+        from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+        from urllib.error import HTTPError, URLError
+        from urllib.request import Request, urlopen
 
         token = os.environ["RAYFISH_GUI_TOKEN"]
-        backend_port = int(os.environ["RAYFISH_GUI_BACKEND_PORT"])
-        listen_port = int(os.environ["RAYFISH_GUI_LISTEN_PORT"])
+        backend = int(os.environ["RAYFISH_GUI_BACKEND_PORT"])
+        listen = int(os.environ["RAYFISH_GUI_LISTEN_PORT"])
 
 
         class Proxy(BaseHTTPRequestHandler):
-            def do_GET(self):
-                self.forward()
-
-            def do_POST(self):
-                self.forward()
-
             def forward(self):
                 path = self.path
                 if self.command == "GET":
-                    path += ("&" if "?" in path else "?") + "token=" + token
+                    path += ("&" if "?" in path else "?") + f"token={token}"
 
-                length = int(self.headers.get("Content-Length", "0"))
-                if length > 64 * 1024:
+                size = int(self.headers.get("Content-Length", "0"))
+                if size > 65536:
                     self.send_error(413)
                     return
 
-                body = self.rfile.read(length) if length else None
                 headers = {
-                    key: value
-                    for key, value in self.headers.items()
-                    if key.lower() not in {
-                        "host", "connection", "content-length", "x-rayfish-token"
-                    }
+                    k: v for k, v in self.headers.items()
+                    if k.lower() not in {"host", "connection", "content-length", "x-rayfish-token"}
                 }
                 if self.command == "POST":
                     headers["x-rayfish-token"] = token
 
-                conn = HTTPConnection("127.0.0.1", backend_port, timeout=310)
+                request = Request(
+                    f"http://127.0.0.1:{backend}{path}",
+                    data=self.rfile.read(size) if size else None,
+                    headers=headers,
+                    method=self.command,
+                )
                 try:
-                    conn.request(self.command, path, body=body, headers=headers)
-                    response = conn.getresponse()
-                    data = response.read()
-                except OSError as error:
-                    self.send_error(502, explain=str(error))
+                    response = urlopen(request, timeout=310)
+                except HTTPError as error:
+                    response = error
+                except URLError as error:
+                    self.send_error(502, str(error))
                     return
-                finally:
-                    conn.close()
 
-                self.send_response(response.status)
-                for key, value in response.getheaders():
-                    if key.lower() not in {
-                        "connection", "keep-alive", "transfer-encoding", "content-length"
-                    }:
+                data = response.read()
+                self.send_response(response.getcode())
+                for key, value in response.headers.items():
+                    if key.lower() not in {"connection", "content-length", "transfer-encoding", "date", "server"}:
                         self.send_header(key, value)
                 self.send_header("Content-Length", str(len(data)))
                 self.end_headers()
                 self.wfile.write(data)
+                response.close()
+
+            do_GET = do_POST = forward
 
             def log_message(self, *_args):
                 pass
 
 
-        ThreadingHTTPServer(("127.0.0.1", listen_port), Proxy).serve_forever()
+        ThreadingHTTPServer(("127.0.0.1", listen), Proxy).serve_forever()
       '';
 
       guiService = pkgs.writeShellScript "rayfish-gui" ''
