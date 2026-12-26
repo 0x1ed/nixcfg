@@ -146,7 +146,7 @@
 
               # command did not fail, is not empty, does not start with space, is not a single word
               if (( rc == 0 || rc == 130 || rc == 3 || rc == 4 || rc == 139 )) \
-                && [[ -z $NO_HISTORY ]] \
+                && [[ -z $NOH ]] \
                 && [[ -n $_HISTLINE && $_HISTLINE != ' '* ]] \
                 && [[ ! $_HISTLINE =~ '^[a-zA-Z0-9_-]+$' ]]; then
                 history_append "$_HISTLINE"
