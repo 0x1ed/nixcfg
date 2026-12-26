@@ -28,14 +28,17 @@
         extraConfig = ''
           Host *
             StrictHostKeyChecking accept-new
-        ''
-        + builtins.concatStringsSep "\n" (
-          lib.map (v: "Host ${v}\n  ForwardAgent yes\n") [
-            "cray"
-            "naitoh"
-            "woz"
-          ]
-        );
+
+          Host naitoh
+            HostName 0xaa.me
+            ForwardAgent yes
+
+          Host woz
+            ForwardAgent yes
+
+          Host cray
+            ForwardAgent yes
+        '';
       };
 
       hj.files.".ssh/main_sk" = {
@@ -52,6 +55,7 @@
 
       services.openssh = {
         enable = true;
+        settings.AddressFamily = "any";
         extraConfig = ''
           AllowUsers ${config.me.user} root
           PasswordAuthentication no
