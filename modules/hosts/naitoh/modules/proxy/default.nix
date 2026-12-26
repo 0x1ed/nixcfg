@@ -127,46 +127,75 @@
         let
           visible = lib.filterAttrs (_: service: service.visible) services;
           links = lib.concatStringsSep "\n" (
-            lib.mapAttrsToList (name: service: ''<li><a href="${service.url}">${name}</a></li>'') visible
+            lib.mapAttrsToList (name: service: ''
+              <li><a href="${service.url}"><span class="service-name"><span>${name}</span></span></a></li>
+            '') visible
           );
+          serviceCount = toString (builtins.length (lib.attrNames visible));
         in
         # html
         ''
-          <!DOCTYPE html>
-          <html>
+          <!doctype html>
+          <html lang="en">
             <head>
               <meta charset="utf-8">
+              <meta name="viewport" content="width=device-width, initial-scale=1">
+              <meta name="color-scheme" content="light dark">
+              <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+              <meta name="theme-color" content="#090909" media="(prefers-color-scheme: dark)">
               <title>~/homelab</title>
-              <style type="text/css">
-              ${builtins.readFile ./style.css}
-              </style>
-              <link rel="icon" href="./img/tux.png">
+              <link id="site-icon" rel="icon" type="image/png" href="./favicon.png">
+              <link rel="stylesheet" href="./style.css">
+              <script src="./script.js" defer></script>
             </head>
             <body>
-              <h1>~/homelab</h1>
+              <main>
+                <header>
+                  <div class="brand modern-only">
+                    <button class="brand-mark" type="button" aria-label="0xaa — spin the mark to discover the old homepage" title="">
+                      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true" focusable="false">
+                        <g transform="translate(50 50)">
+                          <rect x="-24" y="-38" width="10" height="52" />
+                          <rect x="-24" y="-38" width="10" height="52" transform="rotate(60)" />
+                          <rect x="-24" y="-38" width="10" height="52" transform="rotate(120)" />
+                          <rect x="-24" y="-38" width="10" height="52" transform="rotate(180)" />
+                          <rect x="-24" y="-38" width="10" height="52" transform="rotate(240)" />
+                          <rect x="-24" y="-38" width="10" height="52" transform="rotate(300)" />
+                        </g>
+                      </svg>
+                    </button>
+                  </div>
+                  <h1>~/homelab</h1>
+                  <p class="subtitle modern-only">services</p>
+                  <div class="marquee-wrap legacy-only"><span>bonjour &nbsp;&nbsp;&nbsp;&nbsp;·&nbsp;&nbsp;&nbsp;&nbsp; c'est la liste des services en gros &nbsp;&nbsp;&nbsp;&nbsp;·&nbsp;&nbsp;&nbsp;&nbsp; il faut cliquer sur les liens &nbsp;&nbsp;&nbsp;&nbsp;·&nbsp;&nbsp;&nbsp;&nbsp; c'est long là &nbsp;&nbsp;&nbsp;&nbsp;·&nbsp;&nbsp;&nbsp;&nbsp; (salut) </span></div>
+                </header>
 
-              <div class="marquee-wrap"><span>bonjour &nbsp;&nbsp;&nbsp;&nbsp;·&nbsp;&nbsp;&nbsp;&nbsp; c'est la liste des services en gros &nbsp;&nbsp;&nbsp;&nbsp;·&nbsp;&nbsp;&nbsp;&nbsp; il faut cliquer sur les liens &nbsp;&nbsp;&nbsp;&nbsp;·&nbsp;&nbsp;&nbsp;&nbsp; c'est long là &nbsp;&nbsp;&nbsp;&nbsp;·&nbsp;&nbsp;&nbsp;&nbsp; (salut) </span></div>
+                <hr>
 
-              <hr>
+                <ul id="services">
+                  ${links}
+                </ul>
 
-              <ul id="services">
-                ${links}
-              </ul>
+                <hr>
 
-              <hr>
+                <div class="badge-banner legacy-only">
+                  <img src="./img/gnu-linux.gif" alt="GNU/Linux">
+                  <img src="./img/neovim.gif" alt="Neovim">
+                  <img src="./img/nixos.png" alt="NixOS">
+                  <img src="./img/jellyfin.gif" alt="Jellyfin">
+                  <img src="./img/bitwarden.gif" alt="Bitwarden">
+                  <img src="./img/grapheneos.gif" alt="GrapheneOS">
+                  <img src="./img/steam.gif" alt="Steam">
+                  <img src="./img/gaywebring.gif" alt="Webring">
+                  <img src="./img/vocaloid.gif" alt="Vocaloid">
+                  <button class="retro-return" type="button" aria-label="Return to the modern homepage" title="Return to the modern homepage"><img src="./img/stop.gif" alt="Stop"></button>
+                </div>
 
-              <div class="badge-banner">
-                <img src="./img/gnu-linux.gif">
-                <img src="./img/neovim.gif">
-                <img src="./img/nixos.png">
-                <img src="./img/jellyfin.gif">
-                <img src="./img/bitwarden.gif">
-                <img src="./img/grapheneos.gif">
-                <img src="./img/steam.gif">
-                <img src="./img/gaywebring.gif">
-                <img src="./img/vocaloid.gif">
-                <img src="./img/stop.gif">
-              </div>
+                <footer class="footer modern-only">
+                  <span>${serviceCount} services</span>
+                  <span>${domain}</span>
+                </footer>
+              </main>
             </body>
           </html>
         '';
@@ -179,6 +208,18 @@
         {
           name = "img";
           path = ./img;
+        }
+        {
+          name = "favicon.png";
+          path = ./auth/branding/favicon.png;
+        }
+        {
+          name = "style.css";
+          path = ./style.css;
+        }
+        {
+          name = "script.js";
+          path = ./script.js;
         }
       ];
     in
