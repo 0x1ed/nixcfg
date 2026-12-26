@@ -27,6 +27,15 @@
           credentials.ENCRYPTION_KEY = config.sops.secrets."pocket-id/encryption_key".path;
           settings = {
             APP_URL = config.me.services.pocket-id.url;
+            APP_NAME = "0xaa";
+            APPEARANCE = builtins.toJSON {
+              layout = "sidebar";
+            };
+            LOGO_LIGHT_PATH = "${./branding/logo-light.png}";
+            LOGO_DARK_PATH = "${./branding/logo-dark.png}";
+            FAVICON_PATH = "${./branding/favicon.png}";
+            BACKGROUND_IMAGE_PATH = "${./branding/background.jpg}";
+            EMAIL_LOGO_PATH = "${./branding/logo-light.png}";
             HOST = "127.0.0.1";
             PORT = 1411;
             TRUST_PROXY = true;
