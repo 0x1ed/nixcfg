@@ -109,13 +109,6 @@
 
   returnButton?.addEventListener("click", () => setRetro(false));
 
-  document.addEventListener("keydown", (event) => {
-    if (event.altKey && event.shiftKey && event.code === "KeyR") {
-      event.preventDefault();
-      setRetro(!document.body.classList.contains("retro"));
-    }
-  });
-
   if (new URLSearchParams(location.search).has("retro")) {
     setRetro(true);
   }
