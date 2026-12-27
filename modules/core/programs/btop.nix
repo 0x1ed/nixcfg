@@ -21,6 +21,24 @@
       };
     in
     {
+      # until version 1.4.9 is out ig
+      nixpkgs.overlays = [
+        (final: prev: {
+          btop = prev.btop.overrideAttrs (old: {
+            postPatch =
+              (old.postPatch or "")
+              +
+              # bash
+              ''
+                substituteInPlace src/btop_input.cpp \
+                  --replace-fail \
+                    $'Runner::run("proc", no_update, redraw);\n\t\t\t\t\tRunner::run("cpu", no_update, redraw);' \
+                    $'Runner::run("proc", no_update, redraw);\n\t\t\t\t\tif (Cpu::shown) Runner::run("cpu", no_update, redraw);'
+              '';
+          });
+        })
+      ];
+
       packages = [
         pkgs.btop
       ];
