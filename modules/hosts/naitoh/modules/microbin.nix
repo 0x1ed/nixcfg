@@ -135,18 +135,15 @@
           install -d -m 0755 "''${persistDir%/*}"
 
           if ! ${btrfs} subvolume show "${persistDir}" >/dev/null 2>&1; then
-            if [ -d "${persistDir}" ]; then
-              rmdir "${persistDir}"
-                fi
+            rmdir "${persistDir}" 2>/dev/null || true
+            ${btrfs} subvolume create "${persistDir}"
+          fi
 
-                ${btrfs} subvolume create "${persistDir}"
-                fi
+          if ! ${btrfs} quota status --is-enabled /persist; then
+            ${btrfs} quota enable --simple /persist
+          fi
 
-                if ! ${btrfs} quota status --is-enabled /persist; then
-                  ${btrfs} quota enable --simple /persist
-                    fi
-
-                    ${btrfs} qgroup limit 5G "${persistDir}"
+          ${btrfs} qgroup limit 5G "${persistDir}"
         '';
       };
 
