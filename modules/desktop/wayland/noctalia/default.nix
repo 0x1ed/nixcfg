@@ -335,6 +335,7 @@
               battery.warning_threshold = 20;
               brightness = {
                 enable_ddcutil = true;
+                enable_scheduled_brightness = true;
                 sync_all_monitors = true;
               };
               calendar = {
@@ -388,7 +389,10 @@
                 session_locked = "systemctl stop --user yubikey-touch-detector";
                 session_unlocked = "systemctl start --user yubikey-touch-detector";
                 theme_mode_changed = "swap-theme sync";
-                started = "swap-theme sync";
+                started = [
+                  "noctalia msg theme-mode-set auto"
+                  "swap-theme sync"
+                ];
               };
 
               keybinds = {
@@ -532,18 +536,28 @@
                 shadow.alpha = 0.04;
               };
 
-              nightlight.enabled = false;
+              nightlight = {
+                enabled = false;
+                force = true;
+                temperature_night = 3000;
+              };
 
               theme = {
+                mode = "auto";
                 custom_palette = "nix";
                 source = "custom";
                 templates = {
-                  enable_builtin_templates = false;
+                  enable_builtin_templates = true;
+                  builtin_ids = [ "luciole" ];
                   enable_community_templates = false;
                 };
               };
 
-              wallpaper.transition_on_startup = false;
+              wallpaper = {
+                transition_on_startup = false;
+                directory_dark = "~/pictures/wallpapers/dark";
+                directory_light = "~/pictures/wallpapers/light";
+              };
 
               widget = {
                 bluetooth.show_label = true;
@@ -665,6 +679,11 @@
   flake.modules.nixos.laptop =
     { lib, pkgs, ... }:
     {
+      powerManagement.resumeCommands = # bash
+        ''
+          noctalia msg theme-mode-set auto
+        '';
+
       hj.xdg.config.files."noctalia/settings.toml".value = {
         idle = {
           pre_action_fade_seconds = 0;

@@ -92,9 +92,6 @@ pkgs.writeShellApplication {
 
             dconf write /org/gnome/desktop/interface/color-scheme "'prefer-$theme'"
 
-            wallpaper=$(shuf -e -n1 --random-source=<(date +%Y%m%d | md5sum) ~/pictures/wallpapers/"$theme"/*)
-            noctalia msg wallpaper-set "$wallpaper"
-
             mmsg dispatch reload_config
 
             if [[ "$theme" == "dark" ]]; then

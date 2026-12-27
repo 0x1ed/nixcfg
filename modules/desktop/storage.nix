@@ -16,24 +16,23 @@
 
       persistUser.directories = [ ".config/kdeconnect" ];
 
-      nixpkgs.overlays = [
-        (final: prev: {
-          luciole = inputs.luciole.packages.${pkgs.stdenv.hostPlatform.system}.default.overrideAttrs (old: {
-            postPatch = (old.postPatch or "") + ''
-              substituteInPlace meson.build \
-                --replace-fail "version: '>=1.49'" "version: '>=1.48'"
-            '';
-          });
-        })
-      ];
-
       packages = with pkgs; [
-        luciole
+        inputs.luciole.packages.${pkgs.stdenv.hostPlatform.system}.default
         ntfs3g
         exfat
-        xarchiver
         glib
       ];
+
+      hj.xdg.config.files."luciole/settings.toml" = {
+        generator = (pkgs.formats.toml { }).generate "luciole-settings";
+        value = {
+          schema_version = 1;
+          browser = {
+            chooser_show_hidden = true;
+            show_hidden = true;
+          };
+        };
+      };
 
       programs.kdeconnect.enable = true;
 
