@@ -1,0 +1,7 @@
+diff --git a/lib/ui/palette.h b/lib/ui/palette.h
+--- a/lib/ui/palette.h
++++ b/lib/ui/palette.h
+@@ -190,2 +190,2 @@ inline ItemStateColors highlightedItemColors() noexcept {
+-  return {colorSpecFromRole(ColorRole::SecondaryContainer), colorSpecFromRole(ColorRole::OnSecondaryContainer)};
++  return {colorSpecFromRole(ColorRole::Secondary), colorSpecFromRole(ColorRole::OnSecondary)};
+ }

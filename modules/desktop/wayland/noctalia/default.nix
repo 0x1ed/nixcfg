@@ -242,6 +242,7 @@
                 ./patches/glyph_dmenu_cli.patch
                 ./patches/original_critical_toast.patch
                 ./patches/hide_discord_toast_body.patch
+                ./patches/solid_launcher_highlight.patch
               ];
             });
 
