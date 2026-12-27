@@ -7,17 +7,17 @@
 
 let
   pname = "meiro";
-  version = "0.9.3";
+  version = "0.9.8";
 
   platforms = {
     "x86_64-linux" = {
       arch = "amd64";
-      hash = "sha256-Rg+uFEzsE98SrZvYFG71rbVbuLuI5Hw/FhyfPqsScfM=";
+      hash = "sha256-bzJQLL3KgFZootJvtKNaoZ7piJw2L1ay8RT1oGVP9O8=";
     };
 
     "aarch64-linux" = {
       arch = "arm64";
-      hash = "sha256-2jrAZbMbrMxhP6aXYwx9fHntvo2xtiv6ueHRx13IhVc=";
+      hash = "sha256-aYC1obZFRl+0gSl6YDO56iDS471z5Wmdl14r39zgrrk=";
     };
   };
 
