@@ -45,6 +45,7 @@
           noTypingAnimation.enable = true;
           previewMessage.enable = true;
           webScreenShareFixes.enable = true;
+          betterSearch.enable = true;
         };
       };
     };
