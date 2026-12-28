@@ -4,7 +4,6 @@
   flake.modules.nixos.woz =
     {
       mv,
-      pkgs,
       lib,
       ...
     }:
@@ -23,6 +22,14 @@
       };
 
       vars.GDK_SCALE = "2";
+
+      aliases.fix-bt = ''
+        sudo sh -c '
+          echo 0000:01:00.1 > /sys/bus/pci/drivers/hci_bcm4377/unbind
+          sleep 1
+          echo 0000:01:00.1 > /sys/bus/pci/drivers/hci_bcm4377/bind
+        '
+      '';
 
       services.titdb = {
         enable = true;
