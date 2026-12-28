@@ -74,9 +74,9 @@
     "type": "github",
     "owner": "amaanq",
     "repo": "helium-flake",
-    "rev": "f58b0dc0c9992b3221124fc5216e05e8ca0e420c",
-    "narHash": "sha256-zPakfVd5gYHDEdW4VhDPxrS8ElPaA7fSk5qnPjEyH8A=",
-    "lastModified": 1797855445,
+    "rev": "82482844392e3732b37a7c01461c106ecda2898e",
+    "narHash": "sha256-9krFGLXG8D2QWsleYpwqrFIOB4uJu9hKe4lSgP23agg=",
+    "lastModified": 1798341015,
     "public": true
   },
   "hjem": {
@@ -135,9 +135,9 @@
     "type": "github",
     "owner": "fzakaria",
     "repo": "nixpkgs-multiverse",
-    "rev": "76f03672978c3c72a999beccdb9eec58f193b871",
-    "narHash": "sha256-8UYHLDzfqVEJOHIabhyc3uogPWJyYJRstM+731gp9eo=",
-    "lastModified": 1798223732,
+    "rev": "7fb692e2110f6d78b4352cd54eb09ae1144736db",
+    "narHash": "sha256-trNCjHJeLqbkOPYIt8XCPU6MWOEjsvU0fjj6cVBmXFM=",
+    "lastModified": 1798386882,
     "public": true
   },
   "nd": {
