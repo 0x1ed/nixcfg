@@ -86,6 +86,10 @@
           ''
             hist_dir="${config.me.zshHistoryDir}"
             hist_local="$XDG_STATE_HOME/zsh-local"
+
+            # keep root's history local instead of synchronizing it
+            (( EUID == 0 )) && hist_dir="$XDG_STATE_HOME/zsh"
+
             hist_merged="$hist_local/history"
             hist_lock="$hist_local/.lock"
 
