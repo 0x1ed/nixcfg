@@ -9,6 +9,7 @@
       inherit (config.me.services.microbin) port;
       stateDir = "/var/lib/microbin-container";
       persistDir = "/persist${stateDir}";
+      persistParentDir = dirOf persistDir;
       mountUnit = "var-lib-microbin\\x2dcontainer.mount";
       dataDir = "${stateDir}/data";
       btrfs = "${pkgs.btrfs-progs}/bin/btrfs";
@@ -19,14 +20,17 @@
         port = 8099;
       };
 
-      persist.directories = [
-        {
-          directory = stateDir;
-          user = "microbin";
-          group = "microbin";
-          mode = "0700";
-        }
-      ];
+      systemd.tmpfiles.settings.microbin."${stateDir}".d = {
+        user = "microbin";
+        group = "microbin";
+        mode = "0700";
+      };
+
+      fileSystems.${stateDir} = {
+        device = persistDir;
+        fsType = "none";
+        options = [ "bind" ];
+      };
 
       users.groups.microbin = { };
       users.users.microbin = {
@@ -122,7 +126,10 @@
         requiredBy = [ mountUnit ];
         before = [ mountUnit ];
 
-        unitConfig.RequiresMountsFor = "/persist";
+        unitConfig = {
+          DefaultDependencies = false;
+          RequiresMountsFor = "/persist";
+        };
 
         serviceConfig = {
           Type = "oneshot";
@@ -132,12 +139,19 @@
         script = ''
           set -euo pipefail
 
-          install -d -m 0755 "''${persistDir%/*}"
+          install -d -m 0755 "${persistParentDir}"
 
           if ! ${btrfs} subvolume show "${persistDir}" >/dev/null 2>&1; then
-            rmdir "${persistDir}" 2>/dev/null || true
+            if [[ -e "${persistDir}" ]]; then
+              echo "${persistDir} exists but is not a Btrfs subvolume" >&2
+              exit 1
+            fi
+
             ${btrfs} subvolume create "${persistDir}"
           fi
+
+          chown microbin:microbin "${persistDir}"
+          chmod 0700 "${persistDir}"
 
           if ! ${btrfs} quota status --is-enabled /persist; then
             ${btrfs} quota enable --simple /persist
