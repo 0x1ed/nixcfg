@@ -9,6 +9,8 @@
       inherit (config.me.services.microbin) port;
       stateDir = "/var/lib/microbin-container";
       persistDir = "/persist${stateDir}";
+      persistParentDir = builtins.dirOf persistDir;
+      migrationDir = "${persistDir}.pre-subvolume";
       mountUnit = "var-lib-microbin\\x2dcontainer.mount";
       dataDir = "${stateDir}/data";
       btrfs = "${pkgs.btrfs-progs}/bin/btrfs";
@@ -122,7 +124,10 @@
         requiredBy = [ mountUnit ];
         before = [ mountUnit ];
 
-        unitConfig.RequiresMountsFor = "/persist";
+        unitConfig = {
+          DefaultDependencies = false;
+          RequiresMountsFor = "/persist";
+        };
 
         serviceConfig = {
           Type = "oneshot";
@@ -132,12 +137,47 @@
         script = ''
           set -euo pipefail
 
-          install -d -m 0755 "''${persistDir%/*}"
+          install -d -m 0755 "${persistParentDir}"
 
+          # Preservation may have created an ordinary directory here. Move it
+          # aside so the quota can be applied to a dedicated Btrfs subvolume.
           if ! ${btrfs} subvolume show "${persistDir}" >/dev/null 2>&1; then
-            rmdir "${persistDir}" 2>/dev/null || true
+            if [[ -e "${persistDir}" || -L "${persistDir}" ]]; then
+              if [[ -L "${persistDir}" || ! -d "${persistDir}" ]]; then
+                echo "Refusing to replace non-directory ${persistDir}" >&2
+                exit 1
+              fi
+
+              if [[ -e "${migrationDir}" || -L "${migrationDir}" ]]; then
+                # A previous attempt may have moved the original directory
+                # before creating the subvolume. Only remove a fresh, empty
+                # directory recreated by tmpfiles; never discard user data.
+                rmdir -- "${persistDir}" || {
+                  echo "Both ${persistDir} and migration directory ${migrationDir} exist; refusing to overwrite data" >&2
+                  exit 1
+                }
+              else
+                mv -- "${persistDir}" "${migrationDir}"
+              fi
+            fi
+
             ${btrfs} subvolume create "${persistDir}"
           fi
+
+          # Resume an interrupted migration safely. cp is repeatable, and the
+          # original is removed only after a successful copy.
+          if [[ -e "${migrationDir}" || -L "${migrationDir}" ]]; then
+            if [[ -L "${migrationDir}" || ! -d "${migrationDir}" ]]; then
+              echo "Migration source ${migrationDir} is not a directory" >&2
+              exit 1
+            fi
+
+            cp -a --reflink=never "${migrationDir}/." "${persistDir}/"
+            rm -rf -- "${migrationDir}"
+          fi
+
+          chown microbin:microbin "${persistDir}"
+          chmod 0700 "${persistDir}"
 
           if ! ${btrfs} quota status --is-enabled /persist; then
             ${btrfs} quota enable --simple /persist
