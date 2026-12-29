@@ -7,9 +7,9 @@
     {
       me.desktop.profiles = {
         dual = {
-          primary = "DVI-I-1";
+          primary = "DP-1";
           monitors = {
-            DVI-I-1 = {
+            DP-1 = {
               tags = lib.remove "5" all;
               position = {
                 x = 0;
