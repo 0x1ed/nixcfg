@@ -50,6 +50,16 @@
         ];
       };
 
+      fileSystems."/mnt/restic-usb" = {
+        device = "/dev/disk/by-uuid/450c26cc-79ac-4388-9a12-a310834716c6";
+        fsType = "ext4";
+        options = [
+          "noauto"
+          "nofail"
+          "x-systemd.device-timeout=5s"
+        ];
+      };
+
       boot.kernelParams = [
         # disable broken UAS for ssh and hdd
         "usb-storage.quirks=0bda:9201:u,152d:0578:u"
