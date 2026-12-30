@@ -273,7 +273,6 @@
           "noctalia/plugins/ask-password".source = ./plugins/ask_password;
           "noctalia/plugins/bitwarden".source = ./plugins/bitwarden;
           "noctalia/plugins/displays".source = ./plugins/displays;
-          "noctalia/plugins/tailnet".source = ./plugins/tailnet;
           "noctalia/plugins/usb-manager".source = ./plugins/usb-manager;
         };
 
@@ -295,10 +294,7 @@
           "noctalia/settings.toml" = {
             generator = (pkgs.formats.toml { }).generate "noctalia-settings";
             value = {
-              widget = {
-                tailnet.type = "rylos/tailnet:bar";
-                usb-manager.type = "rylos/usb-manager:bar";
-              };
+              widget.usb-manager.type = "rylos/usb-manager:bar";
               bar = {
                 default = {
                   capsule = false;
@@ -311,7 +307,6 @@
                   end = [
                     "usb-manager"
                     "tray"
-                    "tailnet"
                     "notifications"
                     "displays"
                     "brightness"
@@ -595,7 +590,6 @@
                 "me/displays"
                 "nightwatch75/file-search"
                 "omerfuyar/process-manager"
-                "rylos/tailnet"
                 "rylos/usb-manager"
               ];
 
