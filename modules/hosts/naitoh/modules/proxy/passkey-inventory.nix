@@ -74,11 +74,18 @@
                 .key-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
                 .key-block { min-width: 0; }
                 .key-title { margin-bottom: 7px; color: #aaa; font-size: .76rem; }
-                .field-row { display: flex; align-items: center; justify-content: space-between; gap: 7px; min-height: 36px; }
+                .field-row { display: flex; align-items: center; justify-content: space-between; gap: 7px; min-height: 32px; }
+                .field-row + .field-row { margin-top: 5px; }
                 .field-label { flex: 0 0 auto; color: #ddd; font-size: .78rem; }
                 .segmented { display: inline-flex; min-width: 0; }
-                .segmented button { min-width: 32px; min-height: 32px; padding: 4px 7px; border-color: #555; color: #bbb; font-size: .78rem; }
+                .segmented button { box-sizing: border-box; flex: 0 0 26px; width: 26px; min-width: 26px; min-height: 26px; height: 26px; padding: 0; border-color: #555; color: #bbb; font-size: .68rem; }
                 .segmented button + button { border-left: 0; }
+                .segmented button.both { position: relative; overflow: hidden; }
+                .segmented button.both::before { content: '''; position: absolute; z-index: 0; left: 2px; top: 50%; width: 22px; border-top: 1px solid currentColor; transform: rotate(-45deg); }
+                .segmented button.both .both-r,
+                .segmented button.both .both-n { position: absolute; z-index: 1; font-size: .62rem; line-height: 1; font-weight: 600; }
+                .segmented button.both .both-r { top: 3px; left: 3px; }
+                .segmented button.both .both-n { right: 3px; bottom: 3px; }
                 .segmented button[aria-pressed="true"] { color: #000; background: #fff; border-color: #fff; }
                 .empty { padding: 16px 0; color: #888; font-size: .9rem; }
                 .status { min-height: 18px; margin-top: 10px; color: #777; font-size: .7rem; }
@@ -89,7 +96,6 @@
                   .key-block { display: grid; grid-template-columns: 62px minmax(0, 1fr); align-items: center; gap: 7px; }
                   .key-title { margin: 0; }
                   .field-row { justify-content: flex-start; gap: 8px; }
-                  .field-row + .field-row { margin-top: 3px; }
                   .field-label { width: 49px; font-size: .75rem; }
                   .site { padding: 11px 0 12px; }
                 }
@@ -120,8 +126,8 @@
               <script>
                 (() => {
                   'use strict';
-                  const PASSKEY_TYPES = ['none', 'resident', 'nonresident'];
-                  const defaults = () => ({ version: 2, keys: ['Key 1', 'Key 2', 'Key 3'], sites: [] });
+                  const PASSKEY_TYPES = ['none', 'resident', 'nonresident', 'both'];
+                  const defaults = () => ({ version: 3, keys: ['Key 1', 'Key 2', 'Key 3'], sites: [] });
                   const $ = id => document.getElementById(id);
                   let data = defaults();
                   let showOutOfSyncOnly = false;
@@ -152,13 +158,14 @@
                   function clean(raw) {
                     if (!raw || typeof raw !== 'object' || !Array.isArray(raw.sites)) return defaults();
                     return {
-                      version: 2,
+                      version: 3,
                       keys: [0, 1, 2].map(i => String(raw.keys?.[i] || `Key ''${i + 1}`).slice(0, 32)),
                       sites: raw.sites.filter(s => s && typeof s.name === 'string').map(s => ({
                         id: String(s.id || makeId()),
                         name: s.name.slice(0, 120),
-                        credentials: [0, 1, 2].map(i => normalizeCredential(s.credentials?.[i]))
-                      }))
+                        credentials: [0, 1, 2].map(i => normalizeCredential(s.credentials?.[i])),
+                        updatedAt: Number.isFinite(s.updatedAt) ? Math.max(0, Math.trunc(s.updatedAt)) : 0
+                      })).sort((a, b) => b.updatedAt - a.updatedAt)
                     };
                   }
                   async function save() {
@@ -186,6 +193,12 @@
                       if (saveAgain) save();
                     }
                   }
+                  function touch(site) {
+                    site.updatedAt = Date.now();
+                    data.sites.sort((a, b) => b.updatedAt - a.updatedAt);
+                    changed();
+                    render();
+                  }
                   function changed() {
                     $('status').textContent = 'Saving';
                     clearTimeout(saveTimer);
@@ -205,7 +218,20 @@
                     choices.forEach(([value, text]) => {
                       const button = document.createElement('button');
                       button.type = 'button';
-                      button.textContent = text;
+                      if (value === 'both') {
+                        button.classList.add('both');
+                        const resident = document.createElement('span');
+                        resident.className = 'both-r';
+                        resident.textContent = 'R';
+                        resident.setAttribute('aria-hidden', 'true');
+                        const nonresident = document.createElement('span');
+                        nonresident.className = 'both-n';
+                        nonresident.textContent = 'N';
+                        nonresident.setAttribute('aria-hidden', 'true');
+                        button.append(resident, nonresident);
+                      } else {
+                        button.textContent = text;
+                      }
                       button.dataset.field = field;
                       button.dataset.value = value;
                       button.dataset.siteId = site.id;
@@ -226,7 +252,7 @@
                     title.textContent = data.keys[keyIndex];
                     block.append(title);
                     block.append(makeSegment('TOTP', 'totp', [['no', '—'], ['yes', 'T']], credential.totp ? 'yes' : 'no', site, keyIndex));
-                    block.append(makeSegment('Passkey', 'passkey', [['none', '—'], ['resident', 'R'], ['nonresident', 'N']], credential.passkey, site, keyIndex));
+                    block.append(makeSegment('Passkey', 'passkey', [['none', '—'], ['resident', 'R'], ['nonresident', 'N'], ['both', 'R/N']], credential.passkey, site, keyIndex));
                     return block;
                   }
                   function isOutOfSync(site) {
@@ -259,7 +285,7 @@
                       name.addEventListener('change', () => {
                         site.name = name.value.trim() || 'Unnamed';
                         name.value = site.name;
-                        changed();
+                        touch(site);
                       });
                       const remove = document.createElement('button');
                       remove.type = 'button';
@@ -288,9 +314,12 @@
                     const credential = site.credentials[Number(button.dataset.keyIndex)];
                     const value = button.dataset.value;
                     credential[button.dataset.field] = button.dataset.field === 'totp' ? value === 'yes' : value;
+                    site.updatedAt = Date.now();
+                    data.sites.sort((a, b) => b.updatedAt - a.updatedAt);
                     const group = button.parentElement;
                     group.querySelectorAll('button').forEach(item => item.setAttribute('aria-pressed', String(item === button)));
                     changed();
+                    render();
                   });
                   $('sites').addEventListener('change', event => {
                     const control = event.target;
@@ -326,9 +355,10 @@
                     input.setCustomValidity("");
                     data.sites.push({
                       id: makeId(), name,
-                      credentials: [0, 1, 2].map(() => ({ totp: false, passkey: 'none' }))
+                      credentials: [0, 1, 2].map(() => ({ totp: false, passkey: 'none' })),
+                      updatedAt: Date.now()
                     });
-                    data.sites.sort((a, b) => a.name.localeCompare(b.name));
+                    data.sites.sort((a, b) => b.updatedAt - a.updatedAt);
                     input.value = "";
                     changed();
                     render();
@@ -369,12 +399,12 @@
             PORT = 14320
             DB_PATH = Path("/var/lib/passkey-inventory/inventory.sqlite3")
             HTML = Path("${html}").read_bytes()
-            PASSKEY_TYPES = {"none", "resident", "nonresident"}
+            PASSKEY_TYPES = {"none", "resident", "nonresident", "both"}
             MAX_BODY = 1024 * 1024
 
 
             def default_state():
-                return {"version": 2, "keys": ["Key 1", "Key 2", "Key 3"], "sites": []}
+                return {"version": 3, "keys": ["Key 1", "Key 2", "Key 3"], "sites": []}
 
 
             def connect():
@@ -443,13 +473,18 @@
                             raise ValueError("Invalid credential state")
                         clean_credentials.append({"totp": totp, "passkey": passkey})
 
+                    updated_at = site.get("updatedAt", 0)
+                    if type(updated_at) is not int or updated_at < 0:
+                        raise ValueError("Invalid update timestamp")
                     clean_sites.append({
                         "id": site_id,
                         "name": name.strip(),
                         "credentials": clean_credentials,
+                        "updatedAt": updated_at,
                     })
 
-                return {"version": 2, "keys": keys, "sites": clean_sites}
+                clean_sites.sort(key=lambda site: site["updatedAt"], reverse=True)
+                return {"version": 3, "keys": keys, "sites": clean_sites}
 
 
             def write_state(state):
