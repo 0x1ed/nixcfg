@@ -17,7 +17,7 @@
       ];
     in
     {
-      me.hostSecrets."codeberg_id".owner = config.me.user;
+      me.hostSecrets."codeberg/id".owner = config.me.user;
 
       virtualisation.podman.autoPrune = {
         enable = true;
@@ -41,7 +41,7 @@
           LOCKFILE=".tack/pins.lock.json"
 
           export GIT_SSH_COMMAND="ssh -i ${
-            config.sops.secrets."codeberg_id".path
+            config.sops.secrets."codeberg/id".path
           } -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes"
 
           if [[ ! -d "$DIR" ]]; then
@@ -150,7 +150,7 @@
           exec > "$LOG" 2>&1
 
           export GIT_SSH_COMMAND="ssh -i ${
-            config.sops.secrets."codeberg_id".path
+            config.sops.secrets."codeberg/id".path
           } -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes"
 
           if [[ ! -d "$DIR" ]]; then
