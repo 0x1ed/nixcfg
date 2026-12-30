@@ -61,12 +61,5 @@
         port = config.services.rayfish.gui.port;
         sso = true;
       };
-
-      services.tailscale = {
-        useRoutingFeatures = "server";
-        extraSetFlags = [
-          "--advertise-routes=${config.me.host.ip}/32"
-        ];
-      };
     };
 }
