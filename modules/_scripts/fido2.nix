@@ -16,6 +16,7 @@ let
 
   encryptIdentities = [
     config.me.hosts.mainKey.securityKey.prfPath
+    config.me.hosts.homeKey.securityKey.prfPath
     config.me.hosts.backupKey.securityKey.prfPath
   ];
 

@@ -25,6 +25,7 @@
               name = mkOption {
                 type = types.enum [
                   "main"
+                  "home"
                   "backup"
                 ];
                 default = "main";
@@ -44,9 +45,11 @@
                 type = types.str;
                 default =
                   if config.securityKey.name == "main" then
-                    "sk-ssh-ed25519@openssh.com AAAAGnNrLXNzaC1lZDI1NTE5QG9wZW5zc2guY29tAAAAIKtQ/n+Lg+BZdaGKAkJNykyf93bjvr++lCnEeHQuV6oTAAAABHNzaDo= main-sk"
+                    "sk-ssh-ed25519@openssh.com AAAAGnNrLXNzaC1lZDI1NTE5QG9wZW5zc2guY29tAAAAIOxLmJ9lsbd8RTcwrOGlhf8Gkic40fYNyNoJfyltz/j0AAAABHNzaDo= main-sk"
+                  else if config.securityKey.name == "home" then
+                    "sk-ssh-ed25519@openssh.com AAAAGnNrLXNzaC1lZDI1NTE5QG9wZW5zc2guY29tAAAAIGTDz1++tiT0SytsEP3XzTshTI6Edd+o6nMTVl/iLxzSAAAABHNzaDo= home-sk"
                   else
-                    "sk-ssh-ed25519@openssh.com AAAAGnNrLXNzaC1lZDI1NTE5QG9wZW5zc2guY29tAAAAIGTDz1++tiT0SytsEP3XzTshTI6Edd+o6nMTVl/iLxzSAAAABHNzaDo= backup-sk";
+                    "sk-ssh-ed25519@openssh.com AAAAGnNrLXNzaC1lZDI1NTE5QG9wZW5zc2guY29tAAAAIKtQ/n+Lg+BZdaGKAkJNykyf93bjvr++lCnEeHQuV6oTAAAABHNzaDo= backup-sk";
               };
               privatePath = mkOption {
                 type = types.str;
@@ -71,10 +74,11 @@
           type = types.attrsOf (types.submodule hostSubmodule);
           default = {
             mainKey.securityKey.name = "main";
+            homeKey.securityKey.name = "home";
             backupKey.securityKey.name = "backup";
 
             cray = {
-              securityKey.name = "backup";
+              securityKey.name = "home";
               syncthing = {
                 id = "E5O7YJW-QG5GRP2-GTOIL44-GARB6IA-KVLTV4L-PNELNSW-U54NY7P-N3R5NQW";
                 cert = "MIICHTCCAaOgAwIBAgIJAL9Q1/+3qvuJMAoGCCqGSM49BAMCMEoxEjAQBgNVBAoTCVN5bmN0aGluZzEgMB4GA1UECxMXQXV0b21hdGljYWxseSBHZW5lcmF0ZWQxEjAQBgNVBAMTCXN5bmN0aGluZzAeFw0yNDA3MTkwMDAwMDBaFw00NDA3MTQwMDAwMDBaMEoxEjAQBgNVBAoTCVN5bmN0aGluZzEgMB4GA1UECxMXQXV0b21hdGljYWxseSBHZW5lcmF0ZWQxEjAQBgNVBAMTCXN5bmN0aGluZzB2MBAGByqGSM49AgEGBSuBBAAiA2IABO2oK2ZKP3lp/PDySB7Sbsr4frvu9f4CB9tXoUXEThdCyxYmrwRuRtOic/l64G0UOEL9wDnNDqCb11HCGabDn/mxLtGMOYAWz8yy5CWOGTKTFzurM6gBqchJDNwpy9WLY6NVMFMwDgYDVR0PAQH/BAQDAgWgMB0GA1UdJQQWMBQGCCsGAQUFBwMBBggrBgEFBQcDAjAMBgNVHRMBAf8EAjAAMBQGA1UdEQQNMAuCCXN5bmN0aGluZzAKBggqhkjOPQQDAgNoADBlAjEAoZ3tD3CmeNqgfog1ksAlwrDtJG8afYxUqplmQoDjRRQOqJOCeMGqHX/BQwqrqdINAjAGmndmDmvLPMg97ZTByiZQbO+9Y0wQ98mAjaAn+2RfZQbPE2X2O+ZQkTMH2daJgOE=";
@@ -95,7 +99,7 @@
             julliard.sshKey.public = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOcGpmfziJoYbPbfdZi/REVStrNgl+F8lwVf1t2oLdaZ julliard";
 
             naitoh = {
-              securityKey.name = "backup";
+              securityKey.name = "home";
               syncthing = {
                 id = "A4SN3P4-3UDLBHB-X3IG2A3-AZCXD5S-SQ6CTOY-SN3STI2-LVUGEP7-VT4X7A4";
                 cert = "MIICHTCCAaOgAwIBAgIJAJ8i1BFHspdTMAoGCCqGSM49BAMCMEoxEjAQBgNVBAoTCVN5bmN0aGluZzEgMB4GA1UECxMXQXV0b21hdGljYWxseSBHZW5lcmF0ZWQxEjAQBgNVBAMTCXN5bmN0aGluZzAeFw0yNDA3MjAwMDAwMDBaFw00NDA3MTUwMDAwMDBaMEoxEjAQBgNVBAoTCVN5bmN0aGluZzEgMB4GA1UECxMXQXV0b21hdGljYWxseSBHZW5lcmF0ZWQxEjAQBgNVBAMTCXN5bmN0aGluZzB2MBAGByqGSM49AgEGBSuBBAAiA2IABOs1h24SG6BSQKrxPGwyl9hNIn0uF2BI60opj7jIP8Li0dPLusGyWfIodKlUskhqE4dc6bOuIdK/RVHmqEwt+cdHKWyUQRr4IZSvOZaEhfn2m1RgtzVcCeZEGeYL9rLwpaNVMFMwDgYDVR0PAQH/BAQDAgWgMB0GA1UdJQQWMBQGCCsGAQUFBwMBBggrBgEFBQcDAjAMBgNVHRMBAf8EAjAAMBQGA1UdEQQNMAuCCXN5bmN0aGluZzAKBggqhkjOPQQDAgNoADBlAjEA14v+C1RkCQteaf/BqYKd/X3Ut+iuCzeU2JPeV8y7B2fQpbc5wU6eJi7d721ZWCZaAjAZHQZRvoOv70/VdgjuTwjb6WRHiGCmiv0btujEjPjlLPkcuyXOCb+Nunyfj+BHLto=";

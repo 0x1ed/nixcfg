@@ -2,19 +2,20 @@
   flake.modules.generic.core =
     {
       config,
-      lib,
       ...
     }:
     let
-      inherit (config.me.hosts) mainKey backupKey;
+      inherit (config.me.hosts) mainKey homeKey backupKey;
     in
     {
       users.users.root.openssh.authorizedKeys.keys = [
         mainKey.sshKey.public
+        homeKey.sshKey.public
         backupKey.sshKey.public
       ];
       users.users.${config.me.user}.openssh.authorizedKeys.keys = [
         mainKey.sshKey.public
+        homeKey.sshKey.public
         backupKey.sshKey.public
       ];
 
@@ -43,6 +44,12 @@
 
       hj.files.".ssh/main_sk" = {
         text = builtins.readFile ./main_sk;
+        type = "copy";
+        permissions = "0600";
+      };
+
+      hj.files.".ssh/home_sk" = {
+        text = builtins.readFile ./home_sk;
         type = "copy";
         permissions = "0600";
       };

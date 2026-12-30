@@ -52,9 +52,11 @@
             };
           in
           {
-            "sops/age/fido2/backup" = mkKeyConfig ./keys/fido2/backup;
             "sops/age/fido2/main" = mkKeyConfig ./keys/fido2/main;
+            "sops/age/fido2/home" = mkKeyConfig ./keys/fido2/home;
+            "sops/age/fido2/backup" = mkKeyConfig ./keys/fido2/backup;
             "sops/age/prf/main" = mkKeyConfig ./keys/prf/main;
+            "sops/age/prf/home" = mkKeyConfig ./keys/prf/home;
             "sops/age/prf/backup" = mkKeyConfig ./keys/prf/backup;
           };
 

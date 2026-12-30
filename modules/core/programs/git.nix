@@ -116,6 +116,7 @@
 
       hj.files.".ssh/allowed_signers".text = lib.concatMapStrings (k: "* ${k}\n") [
         hosts.mainKey.sshKey.public
+        hosts.homeKey.sshKey.public
         hosts.backupKey.sshKey.public
         hosts.mach.sshKey.public
       ];
