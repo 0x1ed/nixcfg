@@ -237,15 +237,10 @@
                 "is_floating:1,width:440,height:440,offset_x:1,offset_y:1,title:^(Save login|Browser extension request)$"
                 # fixes blurry scaling when the window is not fullscreen
                 "force_fake_maximize:1,app_id:helium"
+                "force_fake_maximize:1,app_id:vesktop"
               ]
               ++ assignRules
               ++ floatingRules;
-
-              # env = [ "DISPLAY,:2" ];
-
-              exec = map (_: _.cmd) (lib.filter (c: c.always) (lib.attrValues config.me.desktop.startup)) ++ [
-                # "${getExe pkgs.xwayland-satellite} :2"
-              ];
 
               exec_once =
                 let
