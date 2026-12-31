@@ -11,12 +11,7 @@
     in
     {
       options.me.desktop = {
-        modes = lib.mkOption {
-          type = lib.types.attrsOf lib.types.str;
-          default = { };
-          description = "monitor name -> mode string, e.g. HDMI-A-1 = \"1920x1080@120Hz\"";
-        };
-
+        # first matched profile wins so name matters
         profiles = lib.mkOption {
           type = lib.types.attrsOf (
             lib.types.submodule {
@@ -47,6 +42,17 @@
                             y = 0;
                           };
                         };
+                        criteria = lib.mkOption {
+                          type = lib.types.nullOr lib.types.str;
+                          default = null;
+                          description = "Kanshi output criterion (manufacturer, model, serial)";
+                        };
+
+                        mode = lib.mkOption {
+                          type = lib.types.nullOr lib.types.str;
+                          default = null;
+                          description = "Output mode, e.g. 2560x1440@280Hz or preferred";
+                        };
                       };
                     }
                   );
@@ -62,18 +68,30 @@
           type = lib.types.str;
           readOnly = true;
           default = lib.concatStrings (
-            lib.mapAttrsToList (name: profile: ''
-              profile ${name} {
-              ${lib.concatStrings (
-                lib.mapAttrsToList (monitor: output: ''
-                  output ${monitor} enable${
-                    lib.optionalString (cfg.modes ? ${monitor}) " mode ${cfg.modes.${monitor}}"
-                  } scale ${toString output.scaling} position ${toString output.position.x},${toString output.position.y}
-                '') profile.monitors
-              )}
-                exec ${lib.getExe cfg.monitorScript} ${name}
-              }
-            '') cfg.profiles
+            map (
+              name:
+              let
+                profile = cfg.profiles.${name};
+              in
+              ''
+                profile ${name} {
+                ${lib.concatStrings (
+                  lib.mapAttrsToList (
+                    monitor: output:
+                    let
+                      criteria = if output.criteria == null then monitor else output.criteria;
+                    in
+                    ''
+                      output ${builtins.toJSON criteria} enable${
+                        lib.optionalString (output.mode != null) " mode ${output.mode}"
+                      } scale ${toString output.scaling} position ${toString output.position.x},${toString output.position.y}
+                    ''
+                  ) profile.monitors
+                )}
+                  exec ${lib.getExe cfg.monitorScript} ${name}
+                }
+              ''
+            ) (builtins.attrNames cfg.profiles)
           );
         };
       };

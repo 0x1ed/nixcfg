@@ -235,6 +235,8 @@
                 "is_floating:1,app_id:^(Main|Matplotlib)$"
                 "is_global:1,is_floating:1,title:Picture in picture"
                 "is_floating:1,width:440,height:440,offset_x:1,offset_y:1,title:^(Save login|Browser extension request)$"
+                # fixes blurry scaling when the window is not fullscreen
+                "force_fake_maximize:1,app_id:helium"
               ]
               ++ assignRules
               ++ floatingRules;
