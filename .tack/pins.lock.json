@@ -135,9 +135,9 @@
     "type": "github",
     "owner": "fzakaria",
     "repo": "nixpkgs-multiverse",
-    "rev": "12fa0edcd553c0b7acfc08b1c84942e8e1adf195",
-    "narHash": "sha256-aNxiPbi5nygB+Ui1Fo1Ibzr4UwMYrD252shvIoUTKyE=",
-    "lastModified": 1798667454,
+    "rev": "c2a2b0fffd6f2bbd6ec2d19ad34f35ff15b5738e",
+    "narHash": "sha256-OW+057Nf7qGk/ZtLk7dtWXwbQUQ9lFsH2bHp9aOTSBM=",
+    "lastModified": 1798761671,
     "public": true
   },
   "nd": {
