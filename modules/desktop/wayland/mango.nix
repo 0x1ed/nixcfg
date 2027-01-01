@@ -242,6 +242,8 @@
               ++ assignRules
               ++ floatingRules;
 
+              exec = map (_: _.cmd) (lib.filter (c: c.always) (lib.attrValues config.me.desktop.startup));
+
               exec_once =
                 let
                   env = builtins.concatStringsSep " " [
