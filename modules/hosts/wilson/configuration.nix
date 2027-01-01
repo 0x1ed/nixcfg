@@ -1,5 +1,7 @@
 {
-  flake.modules.nixos.wilson =
+  hosts = [ "wilson" ];
+
+  nixos =
     {
       pkgs,
       config,
@@ -10,7 +12,7 @@
       me.uid = 1001;
 
       nixpkgs.overlays = lib.mkBefore [
-        (final: prev: {
+        (_final: prev: {
           crossPkgs = import prev.path {
             localSystem = "x86_64-linux";
             crossSystem = "aarch64-linux";

@@ -1,7 +1,7 @@
-{ self, ... }:
-
 {
-  flake.modules.nixos.woz = { lib, ... }: {
+  hosts = [ "woz" ];
+
+  nixos = { self, ... }: {
     disko.devices.disk.main = {
       type = "disk";
       device = "/dev/disk/by-uuid/d9e7427d-b109-46e2-925f-1498525506b2";

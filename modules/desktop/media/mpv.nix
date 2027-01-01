@@ -1,8 +1,8 @@
-{ self, ... }:
-
 {
-  flake.modules.nixos.desktop =
-    { pkgs, ... }:
+  tag = "desktop";
+
+  nixos =
+    { self, pkgs, ... }:
     {
       xdg.mimeApps.defaultApplications = self.lib.mapMimeEntries [
         "audio/vnd.wave"

@@ -1,5 +1,7 @@
 {
-  flake.modules.generic.core =
+  tag = "core";
+
+  common =
     {
       mv,
       inputs,
@@ -26,7 +28,7 @@
 
         (pkgs.callPackage "${inputs.nd}/package.nix" {
           rustPlatform = pkgs.makeRustPlatform {
-            cargo = mv.latest.cargo;
+            inherit (mv.latest) cargo;
 
             rustc = mv.latest.rustc // {
               inherit (pkgs.rustc)
@@ -62,7 +64,7 @@
       };
     };
 
-  flake.modules.nixos.core =
+  nixos =
     { pkgs, ... }:
     {
       persistUser.directories = [

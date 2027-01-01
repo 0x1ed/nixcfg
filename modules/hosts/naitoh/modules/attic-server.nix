@@ -1,5 +1,7 @@
 {
-  flake.modules.nixos.naitoh =
+  hosts = [ "naitoh" ];
+
+  nixos =
     { mv, config, ... }:
     let
       inherit (config.me.services.attic) port url;

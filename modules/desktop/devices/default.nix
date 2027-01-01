@@ -1,5 +1,7 @@
 {
-  flake.modules.nixos.desktop =
+  tag = "desktop";
+
+  nixos =
     {
       lib,
       pkgs,

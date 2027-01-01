@@ -1,5 +1,7 @@
 {
-  flake.modules.nixos.secrets =
+  tag = "secrets";
+
+  nixos =
     {
       config,
       lib,

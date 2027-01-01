@@ -1,7 +1,10 @@
-{ inputs, self, ... }:
 {
-  flake.modules.nixos.desktop =
+  tag = "desktop";
+
+  nixos =
     {
+      inputs,
+      self,
       lib,
       pkgs,
       ...
@@ -72,7 +75,7 @@
       ] "xarchiver";
     };
 
-  flake.modules.darwin.desktop =
+  darwin =
     { pkgs, ... }:
     let
       kdeconnect = pkgs.stdenv.mkDerivation rec {

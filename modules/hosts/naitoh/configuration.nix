@@ -1,8 +1,9 @@
-{ inputs, ... }:
-
 {
-  flake.modules.nixos.naitoh =
+  hosts = [ "naitoh" ];
+
+  nixos =
     {
+      inputs,
       lib,
       config,
       ...

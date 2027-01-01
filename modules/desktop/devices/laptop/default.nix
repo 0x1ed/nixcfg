@@ -1,5 +1,7 @@
 {
-  flake.modules.nixos.laptop =
+  tag = "laptop";
+
+  nixos =
     {
       config,
       pkgs,

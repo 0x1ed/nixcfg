@@ -1,5 +1,7 @@
 {
-  flake.modules.nixos.core =
+  tag = "core";
+
+  nixos =
     {
       config,
       pkgs,

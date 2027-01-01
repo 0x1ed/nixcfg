@@ -1,5 +1,7 @@
 {
-  flake.modules.nixos.wilson =
+  hosts = [ "wilson" ];
+
+  nixos =
     {
       lib,
       pkgs,

@@ -1,5 +1,7 @@
 {
-  flake.modules.generic.desktop =
+  tag = "desktop";
+
+  common =
     {
       pkgs,
       ...
@@ -12,7 +14,7 @@
       ];
     };
 
-  flake.modules.nixos.desktop =
+  nixos =
     { lib, pkgs, ... }:
     lib.mkMerge [
       {

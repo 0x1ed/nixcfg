@@ -1,5 +1,7 @@
 {
-  flake.modules.nixos.cray =
+  hosts = [ "cray" ];
+
+  nixos =
     { lib, ... }:
     let
       all = map toString (lib.range 1 9);

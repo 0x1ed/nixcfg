@@ -1,8 +1,9 @@
-{ inputs, ... }:
-
 {
-  flake.modules.nixos.woz =
+  hosts = [ "woz" ];
+
+  nixos =
     {
+      inputs,
       mv,
       lib,
       ...

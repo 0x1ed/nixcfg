@@ -1,8 +1,9 @@
-{ inputs, ... }:
-
 {
-  flake.modules.nixos.woz =
+  hosts = [ "woz" ];
+
+  nixos =
     {
+      inputs,
       lib,
       config,
       pkgs,
@@ -103,7 +104,7 @@
       };
 
       nixpkgs.overlays = [
-        (final: prev: {
+        (_final: prev: {
           # silent uboot
           uboot-asahi = prev.uboot-asahi.overrideAttrs (old: {
             postPatch =
@@ -138,7 +139,7 @@
 
       boot.kernelPackages = lib.mkForce (
         linuxAsahi.extend (
-          final: prev: {
+          _final: prev: {
             inherit (pkgs.linuxPackages) cpupower;
 
             evdi = prev.evdi.overrideAttrs (old: {

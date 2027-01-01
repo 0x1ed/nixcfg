@@ -1,5 +1,7 @@
 {
-  flake.modules.darwin.mach = {
+  hosts = [ "mach" ];
+
+  darwin = {
     hj.files."Library/Keyboard Layouts/Pwerty.keylayout".source = ./Pwerty.keylayout;
 
     # doc: https://github.com/mathiasbynens/dotfiles/blob/b7c7894e7bb2de5d60bfb9a2f5e46d01a61300ea/.macos

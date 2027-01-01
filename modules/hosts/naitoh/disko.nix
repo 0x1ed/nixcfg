@@ -1,7 +1,7 @@
-{ self, ... }:
-
 {
-  flake.modules.nixos.naitoh = { lib, ... }: {
+  hosts = [ "naitoh" ];
+
+  nixos = { self, ... }: {
     disko.devices.disk.main = {
       type = "disk";
       device = "/dev/disk/by-id/nvme-SAMSUNG_MZVLB256HBHQ-000L2_S4DXNF0M702613";

@@ -1,5 +1,7 @@
 {
-  flake.modules.generic.desktop =
+  tag = "desktop";
+
+  common =
     {
       pkgs,
       config,
@@ -132,7 +134,7 @@
       config.vars.TERMINAL = "${cfg.terminal.cmd} -e";
     };
 
-  flake.modules.nixos.desktop =
+  nixos =
     {
       pkgs,
       lib,

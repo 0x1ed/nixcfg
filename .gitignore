@@ -6,6 +6,8 @@
 
 !secrets
 !secrets/**
+!lib
+!lib/**
 !modules
 !modules/**
 !flake.nix

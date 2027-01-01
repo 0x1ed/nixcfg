@@ -1,5 +1,7 @@
 {
-  flake.modules.nixos.desktop =
+  tag = "desktop";
+
+  nixos =
     {
       pkgs,
       mv,
@@ -9,7 +11,7 @@
     }:
     {
       nixpkgs.overlays = [
-        (final: prev: {
+        (_final: _prev: {
           xdg-desktop-portal-termfilechooser = mv.versions.xdg-desktop-portal-termfilechooser."1.4.3";
 
           file-handler = pkgs.stdenv.mkDerivation {

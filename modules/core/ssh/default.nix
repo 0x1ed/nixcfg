@@ -1,5 +1,7 @@
 {
-  flake.modules.generic.core =
+  tag = "core";
+
+  common =
     {
       config,
       ...
@@ -82,7 +84,7 @@
 
     };
 
-  flake.modules.nixos.core =
+  nixos =
     { config, ... }:
     {
       persist = {

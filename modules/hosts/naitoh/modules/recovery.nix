@@ -1,6 +1,8 @@
 {
-  flake.modules.nixos.naitoh =
-    { config, pkgs, ... }:
+  hosts = [ "naitoh" ];
+
+  nixos =
+    { config, ... }:
     {
       services.watchdogd.enable = true;
       boot.kernelParams = [

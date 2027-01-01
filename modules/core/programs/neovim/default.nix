@@ -1,8 +1,7 @@
-{ inputs, self, ... }:
-
 let
   mkNeovim =
     {
+      inputs,
       pkgs,
       mv,
       lsp ? true,
@@ -15,7 +14,7 @@ let
         in
         nvim
         // {
-          lua = pkgs.neovim-unwrapped.lua;
+          inherit (pkgs.neovim-unwrapped) lua;
 
           meta = nvim.meta // {
             mainProgram = "nvim";
@@ -161,20 +160,23 @@ let
         ++ pkgs.lib.optionals unfree [ pkgs.intelephense ];
     };
 in
-{
-  perSystem =
-    { pkgs, ... }:
-    let
-      inherit (pkgs.stdenv.hostPlatform) system;
-    in
-    {
-      packages = {
+[
+  {
+    packages =
+      {
+        inputs,
+        pkgs,
+        system,
+        ...
+      }:
+      {
         neovim = mkNeovim {
-          inherit pkgs;
+          inherit inputs pkgs;
           mv = inputs.multiverse.multiverse.${system}.fast;
         };
 
         neovim-full = mkNeovim {
+          inherit inputs;
           pkgs = import inputs.nixpkgs.outPath {
             inherit system;
             config.allowUnfree = true;
@@ -184,81 +186,100 @@ in
           unfree = true;
         };
       };
-    };
+  }
+  {
+    tag = "core";
 
-  flake.modules.generic.core =
-    {
-      pkgs,
-      mv,
-      ...
-    }:
-    {
-      unfree-packages = [
-        "intelephense"
-        "ReplaceWithRegister"
-        "vim-wordmotion"
-      ];
+    common =
+      {
+        inputs,
+        pkgs,
+        mv,
+        ...
+      }:
+      {
+        unfree-packages = [
+          "intelephense"
+          "ReplaceWithRegister"
+          "vim-wordmotion"
+        ];
 
-      packages = [
-        (mkNeovim {
-          inherit pkgs mv;
-          lsp = false;
-          unfree = true;
-        })
-      ];
-    };
+        packages = [
+          (mkNeovim {
+            inherit inputs pkgs mv;
+            lsp = false;
+            unfree = true;
+          })
+        ];
+      };
 
-  flake.modules.darwin.desktop =
-    { pkgs, mv, ... }:
-    {
-      packages = [
-        (mkNeovim {
-          inherit pkgs mv;
-          unfree = true;
-        })
-      ];
-    };
+    nixos =
+      { self, ... }:
+      {
+        persistUser.directories = [
+          ".cache/nvim"
+          ".cache/mnw"
+          ".local/share/nvim"
+          ".local/share/mnw"
+          ".local/state/nvim"
+          ".local/state/mnw"
+          ".config/nvim"
+        ];
 
-  flake.modules.nixos.desktop =
-    { pkgs, mv, ... }:
-    {
-      packages = [
-        (mkNeovim {
-          inherit pkgs mv;
-          unfree = true;
-        })
-      ];
-    };
+        xdg.mimeApps.defaultApplications = self.lib.mapMimeEntries [
+          "text/plain"
+          "text/markdown"
+          "text/x-java"
+          "text/x-haskell"
+          "text/x-chdr"
+          "text/x-csrc"
+          "text/x-makefile"
+          "text/x-python"
+          "text/x-log"
+          "text/x-readme"
+          "text/x-patch"
+          "text/css"
+          "application/x-php"
+          "application/x-desktop"
+          "application/json"
+          "application/xml"
+          "application/x-shellscript"
+        ] "nvim";
+      };
+  }
+  {
+    tag = "desktop";
 
-  flake.modules.nixos.core = {
-    persistUser.directories = [
-      ".cache/nvim"
-      ".cache/mnw"
-      ".local/share/nvim"
-      ".local/share/mnw"
-      ".local/state/nvim"
-      ".local/state/mnw"
-      ".config/nvim"
-    ];
+    darwin =
+      {
+        inputs,
+        pkgs,
+        mv,
+        ...
+      }:
+      {
+        packages = [
+          (mkNeovim {
+            inherit inputs pkgs mv;
+            unfree = true;
+          })
+        ];
+      };
 
-    xdg.mimeApps.defaultApplications = self.lib.mapMimeEntries [
-      "text/plain"
-      "text/markdown"
-      "text/x-java"
-      "text/x-haskell"
-      "text/x-chdr"
-      "text/x-csrc"
-      "text/x-makefile"
-      "text/x-python"
-      "text/x-log"
-      "text/x-readme"
-      "text/x-patch"
-      "text/css"
-      "application/x-php"
-      "application/x-desktop"
-      "application/json"
-      "application/xml"
-      "application/x-shellscript"
-    ] "nvim";
-  };
-}
+    nixos =
+      {
+        inputs,
+        pkgs,
+        mv,
+        ...
+      }:
+      {
+        packages = [
+          (mkNeovim {
+            inherit inputs pkgs mv;
+            unfree = true;
+          })
+        ];
+      };
+  }
+]

@@ -1,5 +1,7 @@
 {
-  flake.modules.nixos.btrfs =
+  tag = "btrfs";
+
+  nixos =
     {
       pkgs,
       config,

@@ -1,5 +1,7 @@
 {
-  flake.modules.nixos.custom =
+  tag = "core";
+
+  nixos =
     {
       config,
       lib,
@@ -179,11 +181,7 @@
           description = "User authorized to run mutating Rayfish commands.";
         };
 
-        firewall.enable = lib.mkOption {
-          type = lib.types.bool;
-          default = false;
-          description = "Whether to enable Rayfish's mesh firewall.";
-        };
+        firewall.enable = lib.mkEnableOption "Rayfish's mesh firewall";
 
         allowedTCPPorts = lib.mkOption {
           type = lib.types.listOf lib.types.port;
@@ -222,8 +220,8 @@
         users.groups.rayfish = { };
 
         networking.firewall.interfaces.rayfish0 = {
-          allowedTCPPorts = cfg.allowedTCPPorts;
-          allowedUDPPorts = cfg.allowedUDPPorts;
+          inherit (cfg) allowedTCPPorts;
+          inherit (cfg) allowedUDPPorts;
         };
 
         systemd.services.rayfish = {

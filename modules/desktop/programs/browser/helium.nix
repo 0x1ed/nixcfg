@@ -167,13 +167,14 @@ let
       "Popups"
     ];
 in
-{ inputs, ... }: {
+{
+  tag = "desktop";
 
-  flake.modules.generic.desktop =
-    { pkgs, ... }:
+  common =
+    { inputs, pkgs, ... }:
     {
       nixpkgs.overlays = [
-        (final: prev: {
+        (final: _prev: {
           helium = inputs.helium.packages.${final.stdenv.hostPlatform.system}.default.overrideAttrs (old: {
             postFixup =
               (old.postFixup or "")
@@ -197,7 +198,7 @@ in
       packages = [ pkgs.helium ];
     };
 
-  flake.modules.nixos.desktop =
+  nixos =
     { lib, ... }:
     {
       persistUser.directories = [
@@ -212,7 +213,7 @@ in
       };
     };
 
-  flake.modules.darwin.desktop =
+  darwin =
     {
       config,
       lib,

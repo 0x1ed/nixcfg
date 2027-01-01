@@ -1,6 +1,8 @@
 # NOTE: pulled because i can't be arsed updating rn, additionalFiles fixed for m1n1 with nixos apple silicon
 {
-  flake.modules.nixos.overrides =
+  tag = "core";
+
+  nixos =
     {
       config,
       lib,
@@ -9,7 +11,7 @@
     }:
     let
       cfg = config.boot.loader.limine;
-      efi = config.boot.loader.efi;
+      inherit (config.boot.loader) efi;
       limineInstallConfig = pkgs.writeText "limine-install.json" (
         builtins.toJSON {
           inherit (config.system.nixos) distroName;
@@ -17,28 +19,28 @@
           efiBootMgrPath = pkgs.efibootmgr;
           liminePath = cfg.package;
           efiMountPoint = efi.efiSysMountPoint;
-          fileSystems = config.fileSystems;
+          inherit (config) fileSystems;
           luksDevices = builtins.attrNames config.boot.initrd.luks.devices;
-          canTouchEfiVariables = efi.canTouchEfiVariables;
-          efiSupport = cfg.efiSupport;
+          inherit (efi) canTouchEfiVariables;
+          inherit (cfg) efiSupport;
           efiRemovable = cfg.efiInstallAsRemovable;
-          secureBoot = cfg.secureBoot;
-          biosSupport = cfg.biosSupport;
-          biosDevice = cfg.biosDevice;
-          partitionIndex = cfg.partitionIndex;
-          force = cfg.force;
-          enrollConfig = cfg.enrollConfig;
-          style = cfg.style;
-          resolution = cfg.resolution;
+          inherit (cfg) secureBoot;
+          inherit (cfg) biosSupport;
+          inherit (cfg) biosDevice;
+          inherit (cfg) partitionIndex;
+          inherit (cfg) force;
+          inherit (cfg) enrollConfig;
+          inherit (cfg) style;
+          inherit (cfg) resolution;
           maxGenerations = if cfg.maxGenerations == null then 0 else cfg.maxGenerations;
           hostArchitecture = pkgs.stdenv.hostPlatform.parsed.cpu;
           timeout = if config.boot.loader.timeout == null then "no" else config.boot.loader.timeout;
-          enableEditor = cfg.enableEditor;
-          extraConfig = cfg.extraConfig;
-          extraEntries = cfg.extraEntries;
-          additionalFiles = cfg.additionalFiles;
-          validateChecksums = cfg.validateChecksums;
-          panicOnChecksumMismatch = cfg.panicOnChecksumMismatch;
+          inherit (cfg) enableEditor;
+          inherit (cfg) extraConfig;
+          inherit (cfg) extraEntries;
+          inherit (cfg) additionalFiles;
+          inherit (cfg) validateChecksums;
+          inherit (cfg) panicOnChecksumMismatch;
         }
       );
       defaultWallpaper = pkgs.nixos-artwork.wallpapers.simple-dark-gray-bootloader.gnomeFilePath;

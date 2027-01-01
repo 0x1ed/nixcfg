@@ -1,100 +1,107 @@
-{
-  flake.modules.generic.core =
-    {
-      config,
-      lib,
-      ...
-    }:
-    let
-      inherit (config.me) user;
-    in
-    {
-      imports = [
-        (lib.mkAliasOptionModule [ "hj" ] [ "hjem" "users" user ])
-      ];
+[
+  {
+    tag = "core";
 
-      hjem = {
-        users.${user}.enable = true;
-        clobberByDefault = true;
-      };
-    };
+    common =
+      {
+        config,
+        lib,
+        ...
+      }:
+      let
+        inherit (config.me) user;
+      in
+      {
+        imports = [
+          (lib.mkAliasOptionModule [ "hj" ] [ "hjem" "users" user ])
+        ];
 
-  flake.modules.darwin.core =
-    { config, ... }:
-    {
-      system.primaryUser = config.me.user;
-    };
-
-  flake.modules.nixos.core =
-    {
-      lib,
-      config,
-      pkgs,
-      ...
-    }:
-    let
-      inherit (config.me) user;
-
-      mirrorToRoot = lib.mapAttrs (
-        name: file:
-        (removeAttrs file [
-          "target"
-          "relativeTo"
-        ])
-        // {
-          target = name;
-        }
-      );
-    in
-    {
-      persist.directories = [ "/var/lib/hjem" ];
-
-      hjem.users.root = {
-        enable = true;
-        files = mirrorToRoot config.hjem.users.${user}.files;
-        xdg.config.files = mirrorToRoot config.hjem.users.${user}.xdg.config.files;
+        hjem = {
+          users.${user}.enable = true;
+          clobberByDefault = true;
+        };
       };
 
-      activation = ''
-        ${lib.getExe' pkgs.systemd "systemctl"} start hjem-activate@root.service || true
-      '';
+    nixos =
+      {
+        lib,
+        config,
+        pkgs,
+        ...
+      }:
+      let
+        inherit (config.me) user;
 
-      users.users.${user} = {
-        inherit (config.me) uid home;
-        isNormalUser = true;
-        initialPassword = "pw123";
-        initialHashedPassword = lib.mkForce null;
-        shell = pkgs.zsh;
-        extraGroups = [ "wheel" ];
+        mirrorToRoot = lib.mapAttrs (
+          name: file:
+          (removeAttrs file [
+            "target"
+            "relativeTo"
+          ])
+          // {
+            target = name;
+          }
+        );
+      in
+      {
+        persist.directories = [ "/var/lib/hjem" ];
+
+        hjem.users.root = {
+          enable = true;
+          files = mirrorToRoot config.hjem.users.${user}.files;
+          xdg.config.files = mirrorToRoot config.hjem.users.${user}.xdg.config.files;
+        };
+
+        activation = ''
+          ${lib.getExe' pkgs.systemd "systemctl"} start hjem-activate@root.service || true
+        '';
+
+        users.users.${user} = {
+          inherit (config.me) uid home;
+          isNormalUser = true;
+          initialPassword = "pw123";
+          initialHashedPassword = lib.mkForce null;
+          shell = pkgs.zsh;
+          extraGroups = [ "wheel" ];
+        };
+
+        users.users.root = {
+          initialPassword = "root";
+          initialHashedPassword = lib.mkForce null;
+          shell = pkgs.zsh;
+        };
       };
 
-      users.users.root = {
-        initialPassword = "root";
-        initialHashedPassword = lib.mkForce null;
-        shell = pkgs.zsh;
+    darwin =
+      { config, ... }:
+      {
+        system.primaryUser = config.me.user;
       };
-    };
+  }
+  {
+    tag = "secrets";
 
-  flake.modules.nixos.secrets =
-    {
-      lib,
-      config,
-      ...
-    }:
-    {
-      users.mutableUsers = false;
+    nixos =
+      {
+        lib,
+        config,
+        ...
+      }:
+      {
+        users.mutableUsers = false;
 
-      sops.secrets.user_pw.neededForUsers = true;
-      sops.secrets.root_pw.neededForUsers = true;
+        sops.secrets.user_pw.neededForUsers = true;
+        sops.secrets.root_pw.neededForUsers = true;
 
-      users.users.${config.me.user} = {
-        initialPassword = lib.mkForce null;
-        hashedPasswordFile = config.sops.secrets.user_pw.path;
+        users.users.${config.me.user} = {
+          initialPassword = lib.mkForce null;
+          hashedPasswordFile = config.sops.secrets.user_pw.path;
+        };
+
+        users.users.root = {
+          initialPassword = lib.mkForce null;
+          hashedPasswordFile = config.sops.secrets.root_pw.path;
+        };
       };
-
-      users.users.root = {
-        initialPassword = lib.mkForce null;
-        hashedPasswordFile = config.sops.secrets.root_pw.path;
-      };
-    };
-}
+  }
+]

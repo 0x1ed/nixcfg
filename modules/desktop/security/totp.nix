@@ -1,5 +1,7 @@
 {
-  flake.modules.nixos.desktop =
+  tag = "desktop";
+
+  nixos =
     {
       config,
       inputs,
@@ -9,7 +11,7 @@
     }:
     {
       nixpkgs.overlays = [
-        (final: prev: {
+        (final: _prev: {
           token2-cli = final.callPackage ./_token2-cli.nix {
             src = inputs.token2;
           };

@@ -1,5 +1,7 @@
 {
-  flake.modules.nixos.naitoh =
+  hosts = [ "naitoh" ];
+
+  nixos =
     {
       config,
       lib,
@@ -29,7 +31,7 @@
     {
       me.services.seerr = {
         subdomain = "request";
-        port = config.nixflix.seerr.port;
+        inherit (config.nixflix.seerr) port;
       };
 
       me.hostSecrets."seerr/api_key" = { };

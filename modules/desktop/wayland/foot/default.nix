@@ -1,5 +1,7 @@
 {
-  flake.modules.nixos.foot =
+  tag = "foot";
+
+  nixos =
     {
       lib,
       pkgs,
@@ -40,7 +42,7 @@
       xdg.terminal-exec.settings.default = [ "footclient.desktop" ];
 
       nixpkgs.overlays = [
-        (final: prev: {
+        (_final: prev: {
           foot = prev.foot.overrideAttrs (old: {
             patches = (old.patches or [ ]) ++ [
               ./usable_scrolling.patch

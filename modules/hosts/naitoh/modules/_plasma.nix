@@ -1,5 +1,7 @@
 {
-  flake.modules.nixos.naitoh =
+  hosts = [ "naitoh" ];
+
+  nixos =
     {
       pkgs,
       config,
@@ -9,7 +11,7 @@
       hardware.graphics.enable = true;
 
       nixpkgs.overlays = [
-        (final: prev: {
+        (_final: _prev: {
           # kdePackages = prev.unstable.kdePackages;
         })
       ];

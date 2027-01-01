@@ -1,5 +1,7 @@
 {
-  flake.modules.nixos.laptop =
+  tag = "laptop";
+
+  nixos =
     { lib, ... }:
     let
       all = map toString (lib.range 1 9);

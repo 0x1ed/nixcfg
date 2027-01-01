@@ -1,12 +1,7 @@
 {
-  flake.modules.darwin.dev = { pkgs, ... }: {
-    packages = with pkgs; [
-      # karabiner
-      nodejs_24
-    ];
-  };
+  tag = "dev";
 
-  flake.modules.generic.dev =
+  common =
     { pkgs, ... }:
     {
       packages = with pkgs; [ gnumake ];
@@ -18,7 +13,7 @@
         '';
     };
 
-  flake.modules.nixos.dev =
+  nixos =
     { pkgs, ... }:
     {
       persistUser.directories = [
@@ -57,4 +52,11 @@
         taplo
       ];
     };
+
+  darwin = { pkgs, ... }: {
+    packages = with pkgs; [
+      # karabiner
+      nodejs_24
+    ];
+  };
 }

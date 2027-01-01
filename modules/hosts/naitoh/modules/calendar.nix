@@ -1,5 +1,7 @@
 {
-  flake.modules.nixos.naitoh =
+  hosts = [ "naitoh" ];
+
+  nixos =
     {
       config,
       lib,
@@ -112,8 +114,8 @@
         "/var/lib/org-caldav"
         {
           directory = "/var/lib/radicale";
-          user = config.services.radicale.user;
-          group = config.services.radicale.group;
+          inherit (config.services.radicale) user;
+          inherit (config.services.radicale) group;
           mode = "0750";
         }
       ];

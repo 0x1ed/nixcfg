@@ -1,5 +1,7 @@
 {
-  flake.modules.nixos.naitoh = {
+  hosts = [ "naitoh" ];
+
+  nixos = {
     me.services.keyguard-relay = {
       subdomain = "keyguard-relay";
       port = 7400;

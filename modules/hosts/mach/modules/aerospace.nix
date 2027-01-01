@@ -1,5 +1,7 @@
 {
-  flake.modules.darwin.mach =
+  hosts = [ "mach" ];
+
+  darwin =
     {
       config,
       pkgs,

@@ -1,5 +1,7 @@
 {
-  flake.modules.nixos.pearlman =
+  hosts = [ "pearlman" ];
+
+  nixos =
     {
       pkgs,
       config,

@@ -1,5 +1,7 @@
 {
-  flake.modules.nixos.naitoh =
+  hosts = [ "naitoh" ];
+
+  nixos =
     {
       lib,
       mv,
@@ -112,9 +114,9 @@
 
       services.qui = {
         enable = true;
-        user = config.services.qbittorrent.user;
+        inherit (config.services.qbittorrent) user;
         package = mv.latest.qui;
-        group = config.services.qbittorrent.group;
+        inherit (config.services.qbittorrent) group;
         secretFile = config.sops.secrets.qui_session.path;
         settings.host = "127.0.0.1";
       };

@@ -1,14 +1,7 @@
 {
-  flake.lib.mapMimeEntries =
-    list: desktopEntry:
-    builtins.listToAttrs (
-      map (mimetype: {
-        name = mimetype;
-        value = desktopEntry + ".desktop";
-      }) list
-    );
+  tag = "desktop";
 
-  flake.modules.nixos.desktop = {
+  nixos = {
     xdg.mimeApps.enable = true;
 
     xdg.desktopEntries = {

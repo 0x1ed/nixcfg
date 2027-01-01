@@ -1,5 +1,7 @@
 {
-  flake.modules.nixos.cray =
+  hosts = [ "cray" ];
+
+  nixos =
     {
       config,
       lib,

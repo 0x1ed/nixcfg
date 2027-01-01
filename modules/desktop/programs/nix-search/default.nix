@@ -1,53 +1,7 @@
 {
-  flake.modules.nixos.desktop =
-    {
-      config,
-      lib,
-      ...
-    }:
-    {
-      persistUser.directories = [
-        ".cache/nix-search-tv"
-      ];
+  tag = "desktop";
 
-      systemd.timers.clone-repos = {
-        wantedBy = [ "timers.target" ];
-        timerConfig = {
-          OnCalendar = "daily";
-          Persistent = true;
-        };
-      };
-
-      systemd.services.clone-repos.serviceConfig = {
-        Type = "oneshot";
-        User = config.me.user;
-        ExecStart = lib.getExe config.me.cloneRepos;
-      };
-    };
-
-  flake.modules.darwin.desktop =
-    {
-      config,
-      lib,
-      ...
-    }:
-    {
-      launchd.user.agents.clone-repos = {
-        command = lib.getExe config.me.cloneRepos;
-
-        serviceConfig = {
-          RunAtLoad = true;
-          StartCalendarInterval = {
-            Hour = 0;
-            Minute = 0;
-          };
-          StandardOutPath = "/tmp/clone-repos.log";
-          StandardErrorPath = "/tmp/clone-repos.log";
-        };
-      };
-    };
-
-  flake.modules.generic.desktop =
+  common =
     {
       pkgs,
       lib,
@@ -123,9 +77,7 @@
               "darwin"
             ];
             experimental = {
-              options_file.hjem =
-                inputs.hjem.packages.${system}.docs-json
-                + "/share/doc/hjem/options.json";
+              options_file.hjem = inputs.hjem.packages.${system}.docs-json + "/share/doc/hjem/options.json";
               package_versions.stable = "nixos-26.05";
             };
           };
@@ -135,6 +87,54 @@
           ''
             bind-key m new-window ${lib.getExe (pkgs.writeShellScriptBin "nst" (builtins.readFile ./nix-search-fzf.sh))}
           '';
+      };
+    };
+
+  nixos =
+    {
+      config,
+      lib,
+      ...
+    }:
+    {
+      persistUser.directories = [
+        ".cache/nix-search-tv"
+      ];
+
+      systemd.timers.clone-repos = {
+        wantedBy = [ "timers.target" ];
+        timerConfig = {
+          OnCalendar = "daily";
+          Persistent = true;
+        };
+      };
+
+      systemd.services.clone-repos.serviceConfig = {
+        Type = "oneshot";
+        User = config.me.user;
+        ExecStart = lib.getExe config.me.cloneRepos;
+      };
+    };
+
+  darwin =
+    {
+      config,
+      lib,
+      ...
+    }:
+    {
+      launchd.user.agents.clone-repos = {
+        command = lib.getExe config.me.cloneRepos;
+
+        serviceConfig = {
+          RunAtLoad = true;
+          StartCalendarInterval = {
+            Hour = 0;
+            Minute = 0;
+          };
+          StandardOutPath = "/tmp/clone-repos.log";
+          StandardErrorPath = "/tmp/clone-repos.log";
+        };
       };
     };
 }

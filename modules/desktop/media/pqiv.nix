@@ -1,33 +1,7 @@
-{ self, ... }:
-
 {
-  flake.modules.nixos.desktop = {
-    xdg = {
-      mimeApps.defaultApplications = self.lib.mapMimeEntries [
-        "image/png"
-        "image/apng"
-        "image/vnd.microsoft.icon"
-        "image/jpeg"
-        "image/webp"
-        "image/svg+xml"
-      ] "pqiv";
+  tag = "desktop";
 
-      desktopEntries."pqiv-browse" = {
-        name = "pqiv (browse)";
-        exec = "pqiv --browse %f";
-        mimeType = [
-          "image/png"
-          "image/apng"
-          "image/vnd.microsoft.icon"
-          "image/jpeg"
-          "image/webp"
-          "image/svg+xml"
-        ];
-      };
-    };
-  };
-
-  flake.modules.generic.desktop =
+  common =
     { pkgs, ... }:
     {
       packages = [ pkgs.pqiv ];
@@ -65,5 +39,33 @@
             m  { montage_mode_return_proceed() }
           }
         '';
+    };
+
+  nixos =
+    { self, ... }:
+    {
+      xdg = {
+        mimeApps.defaultApplications = self.lib.mapMimeEntries [
+          "image/png"
+          "image/apng"
+          "image/vnd.microsoft.icon"
+          "image/jpeg"
+          "image/webp"
+          "image/svg+xml"
+        ] "pqiv";
+
+        desktopEntries."pqiv-browse" = {
+          name = "pqiv (browse)";
+          exec = "pqiv --browse %f";
+          mimeType = [
+            "image/png"
+            "image/apng"
+            "image/vnd.microsoft.icon"
+            "image/jpeg"
+            "image/webp"
+            "image/svg+xml"
+          ];
+        };
+      };
     };
 }

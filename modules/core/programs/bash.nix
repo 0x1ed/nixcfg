@@ -1,5 +1,7 @@
 {
-  flake.modules.generic.core = {
+  tag = "core";
+
+  common = {
     hj.files.".bashrc".text = # bash
       ''
         [[ $- == *i* ]] || return

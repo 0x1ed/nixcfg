@@ -1,12 +1,7 @@
 {
-  flake.modules.nixos.core = {
-    persistUser.directories = [
-      ".cache/tabler-icons"
-      ".local/state/tinted"
-    ];
-  };
+  tag = "core";
 
-  flake.modules.generic.core =
+  common =
     {
       lib,
       config,
@@ -54,4 +49,11 @@
         };
       };
     };
+
+  nixos = {
+    persistUser.directories = [
+      ".cache/tabler-icons"
+      ".local/state/tinted"
+    ];
+  };
 }

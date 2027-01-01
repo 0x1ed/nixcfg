@@ -1,5 +1,7 @@
 {
-  flake.modules.nixos.boot =
+  tag = "boot";
+
+  nixos =
     {
       pkgs,
       lib,

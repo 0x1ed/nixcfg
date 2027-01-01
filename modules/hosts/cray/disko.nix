@@ -1,7 +1,7 @@
-{ self, ... }:
-
 {
-  flake.modules.nixos.cray = { lib, ... }: {
+  hosts = [ "cray" ];
+
+  nixos = { self, ... }: {
     disko.devices.disk.main = {
       type = "disk";
       device = "/dev/disk/by-id/nvme-Samsung_SSD_970_EVO_250GB_S465NB0K933047Y";

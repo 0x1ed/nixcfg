@@ -1,7 +1,8 @@
 {
-  flake.modules.nixos.naitoh =
+  hosts = [ "naitoh" ];
+
+  nixos =
     {
-      pkgs,
       config,
       ...
     }:

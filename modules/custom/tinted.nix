@@ -1,5 +1,7 @@
 {
-  flake.modules.generic.custom =
+  tag = "core";
+
+  common =
     {
       lib,
       config,
@@ -238,7 +240,7 @@
       };
     };
 
-  flake.modules.nixos.custom =
+  nixos =
     { config, lib, ... }:
     {
       systemd.user.tmpfiles.rules = lib.concatMap (
@@ -247,7 +249,7 @@
       ) (lib.attrValues config.tinted._activations);
     };
 
-  flake.modules.darwin.custom =
+  darwin =
     { config, lib, ... }:
     {
       activation = lib.concatMapStringsSep "\n" (v: ''

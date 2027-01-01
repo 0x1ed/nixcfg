@@ -1,5 +1,7 @@
 {
-  flake.modules.nixos.isoImg =
+  hosts = [ "isoImg" ];
+
+  nixos =
     {
       lib,
       pkgs,

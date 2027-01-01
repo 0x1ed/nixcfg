@@ -1,5 +1,7 @@
 {
-  flake.modules.nixos.desktop =
+  tag = "desktop";
+
+  nixos =
     {
       pkgs,
       lib,
@@ -7,7 +9,7 @@
     }:
     {
       nixpkgs.overlays = [
-        (final: prev: {
+        (_final: prev: {
           pass-secret-service-rs = prev.callPackage ./_pass-secret-service-rs.nix { };
         })
       ];

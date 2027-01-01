@@ -1,6 +1,8 @@
 # copied over module from home manager
 {
-  flake.modules.nixos.custom =
+  tag = "core";
+
+  nixos =
     {
       config,
       lib,

@@ -1,5 +1,7 @@
 {
-  flake.modules.nixos.custom =
+  tag = "core";
+
+  nixos =
     { config, lib, ... }:
     let
       parentConfig = config;

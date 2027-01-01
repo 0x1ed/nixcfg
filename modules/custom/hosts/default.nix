@@ -1,5 +1,7 @@
 {
-  flake.modules.generic.custom =
+  tag = "core";
+
+  common =
     {
       config,
       lib,

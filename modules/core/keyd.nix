@@ -1,5 +1,7 @@
 {
-  flake.modules.nixos.keyd =
+  tag = "keyd";
+
+  nixos =
     {
       config,
       lib,

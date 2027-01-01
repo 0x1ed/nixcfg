@@ -1,5 +1,7 @@
 {
-  flake.modules.nixos.wayland = {
+  tag = "wayland";
+
+  nixos = {
     vars = {
       NIXOS_OZONE_WL = "1";
       GDK_BACKEND = "wayland,x11"; # without ,x11 some apps just don't load I think?

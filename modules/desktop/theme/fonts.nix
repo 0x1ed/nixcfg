@@ -1,5 +1,7 @@
 {
-  flake.modules.generic.desktop =
+  tag = "desktop";
+
+  common =
     {
       config,
       pkgs,
@@ -59,7 +61,7 @@
 
       config = {
         nixpkgs.overlays = [
-          (final: prev: {
+          (final: _prev: {
             fonts = {
               CartographCF = final.callPackage ./_fonts/CartographCF.nix { };
               InconsolataNF = final.callPackage ./_fonts/InconsolataNF.nix { };
@@ -78,7 +80,7 @@
       };
     };
 
-  flake.modules.nixos.desktop =
+  nixos =
     {
       config,
       pkgs,

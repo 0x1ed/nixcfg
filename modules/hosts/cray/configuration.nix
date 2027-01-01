@@ -1,5 +1,7 @@
 {
-  flake.modules.nixos.cray = { config, lib, ... }: {
+  hosts = [ "cray" ];
+
+  nixos = { config, lib, ... }: {
     me = {
       tpm.enable = true;
       boot = {

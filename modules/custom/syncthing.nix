@@ -1,5 +1,7 @@
 {
-  flake.modules.generic.syncthing =
+  tag = "syncthing";
+
+  common =
     { lib, ... }:
     let
       inherit (lib) mkOption types;
@@ -72,7 +74,7 @@
       };
     };
 
-  flake.modules.nixos.syncthing =
+  nixos =
     {
       config,
       lib,

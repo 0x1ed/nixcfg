@@ -1,44 +1,7 @@
-{ self, ... }:
-
 {
-  flake.modules.nixos.desktop =
-    { pkgs, ... }:
-    {
-      persistUser.directories = [
-        ".local/share/sioyek"
-      ];
+  tag = "desktop";
 
-      packages = with pkgs; [ my.zaread ];
-
-      xdg.mimeApps.defaultApplications = {
-        "application/pdf" = "sioyek.desktop";
-      }
-      // (self.lib.mapMimeEntries [
-        "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-        "application/vnd.openxmlformats-officedocument.presentationml.presentation"
-        "application/msword"
-        "application/vnd.ms-excel"
-        "application/vnd.ms-powerpoint"
-        "application/vnd.oasis.opendocument.text"
-        "application/vnd.oasis.opendocument.spreadsheet"
-        "application/vnd.oasis.opendocument.presentation"
-        "text/rtf"
-        "text/csv"
-      ] "zaread");
-
-      xdg.desktopEntries.zaread = {
-        name = "Zaread";
-        exec = "zaread %F";
-        terminal = false;
-        categories = [
-          "Office"
-          "Viewer"
-        ];
-      };
-    };
-
-  flake.modules.generic.desktop =
+  common =
     { pkgs, ... }:
     {
       packages = [
@@ -117,5 +80,42 @@
 
           goto_toc t
         '';
+    };
+
+  nixos =
+    { self, pkgs, ... }:
+    {
+      persistUser.directories = [
+        ".local/share/sioyek"
+      ];
+
+      packages = with pkgs; [ my.zaread ];
+
+      xdg.mimeApps.defaultApplications = {
+        "application/pdf" = "sioyek.desktop";
+      }
+      // (self.lib.mapMimeEntries [
+        "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+        "application/vnd.openxmlformats-officedocument.presentationml.presentation"
+        "application/msword"
+        "application/vnd.ms-excel"
+        "application/vnd.ms-powerpoint"
+        "application/vnd.oasis.opendocument.text"
+        "application/vnd.oasis.opendocument.spreadsheet"
+        "application/vnd.oasis.opendocument.presentation"
+        "text/rtf"
+        "text/csv"
+      ] "zaread");
+
+      xdg.desktopEntries.zaread = {
+        name = "Zaread";
+        exec = "zaread %F";
+        terminal = false;
+        categories = [
+          "Office"
+          "Viewer"
+        ];
+      };
     };
 }

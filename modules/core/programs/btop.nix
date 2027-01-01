@@ -1,5 +1,7 @@
 {
-  flake.modules.generic.core =
+  tag = "core";
+
+  common =
     {
       lib,
       pkgs,
@@ -12,7 +14,7 @@
             v:
             with builtins;
             if isBool v then
-              (if v then "True" else "False")
+              if v then "True" else "False"
             else if isString v then
               ''"${v}"''
             else
@@ -23,7 +25,7 @@
     {
       # until version 1.4.9 is out ig
       nixpkgs.overlays = [
-        (final: prev: {
+        (_final: prev: {
           btop = prev.btop.overrideAttrs (old: {
             postPatch =
               (old.postPatch or "")

@@ -1,33 +1,7 @@
-{ self, ... }:
-
 {
-  flake.modules.nixos.desktop =
-    { config, ... }:
-    {
-      persistUser.directories = [ ".local/share/pki" ];
+  tag = "desktop";
 
-      xdg.mimeApps =
-        let
-          inherit (self.lib) mapMimeEntries;
-          inherit (config.me.desktop) browser;
-        in
-        {
-          defaultApplications = mapMimeEntries [
-            "x-scheme-handler/http"
-            "x-scheme-handler/https"
-            "x-scheme-handler/chrome"
-            "x-scheme-handler/mailto"
-          ] browser;
-
-          associations.added = mapMimeEntries [
-            "x-scheme-handler/http"
-            "x-scheme-handler/https"
-            "x-scheme-handler/chrome"
-          ] browser;
-        };
-    };
-
-  flake.modules.generic.desktop =
+  common =
     {
       config,
       pkgs,
@@ -64,5 +38,31 @@
           bindings."Mod+w" = config.me.desktop.browser;
         };
       };
+    };
+
+  nixos =
+    { self, config, ... }:
+    {
+      persistUser.directories = [ ".local/share/pki" ];
+
+      xdg.mimeApps =
+        let
+          inherit (self.lib) mapMimeEntries;
+          inherit (config.me.desktop) browser;
+        in
+        {
+          defaultApplications = mapMimeEntries [
+            "x-scheme-handler/http"
+            "x-scheme-handler/https"
+            "x-scheme-handler/chrome"
+            "x-scheme-handler/mailto"
+          ] browser;
+
+          associations.added = mapMimeEntries [
+            "x-scheme-handler/http"
+            "x-scheme-handler/https"
+            "x-scheme-handler/chrome"
+          ] browser;
+        };
     };
 }

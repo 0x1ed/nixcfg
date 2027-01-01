@@ -1,5 +1,7 @@
 {
-  flake.modules.nixos.dev =
+  tag = "dev";
+
+  nixos =
     { pkgs, mv, ... }:
     let
       inherit (mv) latest;

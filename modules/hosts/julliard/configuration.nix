@@ -1,7 +1,9 @@
 # NixOS-WSL specific options are documented on the NixOS-WSL repository:
 # https://github.com/nix-community/NixOS-WSL
 {
-  flake.modules.nixos.julliard =
+  hosts = [ "julliard" ];
+
+  nixos =
     {
       config,
       inputs,

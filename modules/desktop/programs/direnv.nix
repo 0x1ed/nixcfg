@@ -1,5 +1,7 @@
 {
-  flake.modules.generic.desktop =
+  tag = "desktop";
+
+  common =
     {
       pkgs,
       lib,
@@ -50,7 +52,7 @@
         '';
     };
 
-  flake.modules.nixos.desktop =
+  nixos =
     { pkgs, ... }:
     {
       persistUser.directories = [

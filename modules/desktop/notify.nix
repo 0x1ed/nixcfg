@@ -1,11 +1,13 @@
 {
-  flake.modules.nixos.desktop =
+  tag = "desktop";
+
+  nixos =
     { pkgs, ... }:
     {
       packages = [ pkgs.my.notify ];
 
       nixpkgs.overlays = [
-        (final: prev: {
+        (_final: prev: {
           my = (prev.my or { }) // {
             # wrapper around notify-send to use tabler-icons, each icon/color pair is fetched once and cached
             notify = prev.writeShellScriptBin "notify" ''

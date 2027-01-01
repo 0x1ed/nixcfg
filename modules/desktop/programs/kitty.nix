@@ -1,28 +1,11 @@
 {
-  flake.modules.nixos.kitty =
-    { pkgs, ... }:
-    {
-      packages = [ pkgs.kitty ];
-      xdg.terminal-exec.settings.default = [ "kitty.desktop" ];
+  tag = "kitty";
 
-      xdg.desktopEntries.kitty = {
-        name = "kitty";
-        exec = "kitty -1";
-        icon = "kitty";
-        terminal = false;
-        type = "Application";
-      };
-    };
-
-  flake.modules.darwin.kitty = {
-    homebrew.casks = [ "kitty" ];
-  };
-
-  flake.modules.generic.kitty =
+  common =
     { mv, config, ... }:
     {
       nixpkgs.overlays = [
-        (final: prev: {
+        (_final: prev: {
           # earlier versions have a recursive memory leak
           kitty = (mv.withPkgs prev).versions.kitty."0.49.2";
         })
@@ -91,4 +74,23 @@
           '';
       };
     };
+
+  nixos =
+    { pkgs, ... }:
+    {
+      packages = [ pkgs.kitty ];
+      xdg.terminal-exec.settings.default = [ "kitty.desktop" ];
+
+      xdg.desktopEntries.kitty = {
+        name = "kitty";
+        exec = "kitty -1";
+        icon = "kitty";
+        terminal = false;
+        type = "Application";
+      };
+    };
+
+  darwin = {
+    homebrew.casks = [ "kitty" ];
+  };
 }

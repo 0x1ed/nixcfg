@@ -1,5 +1,7 @@
 {
-  flake.modules.generic.wayland =
+  tag = "wayland";
+
+  common =
     {
       config,
       pkgs,

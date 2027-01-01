@@ -1,37 +1,7 @@
 {
-  flake.modules.nixos.core =
-    {
-      config,
-      ...
-    }:
-    {
-      systemd.tmpfiles.settings.cleanup =
-        let
-          dir = {
-            mode = "0755";
-            inherit (config.me) user;
-            group = "users";
-          };
-        in
-        {
-          "${config.me.home}/.local".d = dir;
-          "${config.me.home}/.local/share".d = dir;
-          "${config.me.home}/.local/share/android".d = dir;
-          "${config.me.home}/.local/share/gnupg".d = {
-            mode = "0700";
-            inherit (config.me) user;
-            group = "users";
-          };
-        };
+  tag = "core";
 
-      vars = rec {
-        XDG_RUNTIME_DIR = "/run/user/$UID";
-        XAUTHORITY = "${XDG_RUNTIME_DIR}/Xauthority";
-        NPM_CONFIG_TMP = "${XDG_RUNTIME_DIR}/npm";
-      };
-    };
-
-  flake.modules.generic.core =
+  common =
     {
       pkgs,
       lib,
@@ -96,5 +66,37 @@
         init-module=''${XDG_CONFIG_HOME}/npm/config/npm-init.js
         tmp=''${XDG_RUNTIME_DIR}/npm
       '';
+    };
+
+  nixos =
+    {
+      config,
+      ...
+    }:
+    {
+      systemd.tmpfiles.settings.cleanup =
+        let
+          dir = {
+            mode = "0755";
+            inherit (config.me) user;
+            group = "users";
+          };
+        in
+        {
+          "${config.me.home}/.local".d = dir;
+          "${config.me.home}/.local/share".d = dir;
+          "${config.me.home}/.local/share/android".d = dir;
+          "${config.me.home}/.local/share/gnupg".d = {
+            mode = "0700";
+            inherit (config.me) user;
+            group = "users";
+          };
+        };
+
+      vars = rec {
+        XDG_RUNTIME_DIR = "/run/user/$UID";
+        XAUTHORITY = "${XDG_RUNTIME_DIR}/Xauthority";
+        NPM_CONFIG_TMP = "${XDG_RUNTIME_DIR}/npm";
+      };
     };
 }
